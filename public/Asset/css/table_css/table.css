@@ -1,0 +1,72 @@
+    /* Marge pour le champ de recherche */
+    .dataTables_filter {
+        margin-bottom: 20px;
+    }
+
+    /* Bordures arrondies pour les cellules de la table */
+    .table {
+        background-color: white;
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .table th,
+    .table td {
+        font-size: 14px;
+        color: #242424;
+        padding: 12px;
+    }
+
+    .table th {
+        background-color: #125470;
+        color: white;
+    }
+
+    /* Style pour les lignes de la table */
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #F8F9FA;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #959EA7;
+    }
+
+    /* Responsivité sur mobile */
+    @media (max-width: 767px) {
+        .table-responsive .dropdown-menu {
+            position: absolute !important;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .table-responsive {
+            overflow: inherit;
+        }
+        .table-responsive .dropdown-menu {
+            position: absolute !important;
+            z-index: 9999;
+        }
+    }
+
+    /* Style pour centrer l'icône verticalement et horizontalement */
+    .dropdown-action {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+    }
+
+    .btn.p-0.border-0 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        background-color: transparent; /* Assurez-vous que l'arrière-plan est transparent */
+        border: none; /* Enlever la bordure */
+    }
+
+    .btn.p-0.border-0:hover {
+        background-color: transparent; /* Enlever le survol */
+    }

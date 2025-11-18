@@ -1,0 +1,141 @@
+/* Styles communs pour tous les boutons */
+button {
+    width: 120px; /* Largeur fixe */
+    height: 40px; /* Hauteur fixe */
+    border-radius: 8px; /* Coins arrondis */
+    font-size: 16px; /* Taille du texte */
+    padding: 0px 16px;
+    font-family: 'Open Sans', sans-serif; /* Police */
+    border: none; /* Pas de bordure */
+    cursor: pointer; /* Curseur de pointeur */
+    display: inline-flex; /* Utiliser inline-flex pour aligner l'icône et le texte */
+    align-items: center; /* Alignement vertical centré */
+    justify-content: center; /* Centrer le contenu horizontalement */
+    gap: 8px; /* Espace entre l'icône et le texte */
+    margin: 0px 10px 10px 10px ;
+}
+
+/* Classe supplémentaire pour ajouter une bordure */
+.button-bordered {
+    border: 2px solid #145474; /* Bordure de 2px avec la couleur de fond normale */
+}
+
+/* Bouton Normal */
+.button-primaire-normal {
+    background-color: #145474; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+}
+.button-primaire-normal:hover {
+    background-color: #0f4258; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.button-primaire-normal:active {
+    background-color: #0C3548; /* Couleur de fond lorsque le bouton est cliqué */
+}
+.button-secondaire-normal {
+    background-color: #2594c4; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+}
+.button-secondaire-normal:hover {
+    background-color: #1A7ABF; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.button-secondaire-normal:active {
+    background-color: #1A5A8D; /* Couleur de fond lorsque le bouton est cliqué */
+}
+
+.button-tertiaire-normal:hover {
+    background-color: #                                                                                                ; /* Couleur de fond normale */
+    color: #145474; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.button-tertiaire-normal:active {
+    background-color: #a1bacd; /* Couleur de fond lorsque le bouton est cliqué */
+}
+.button-danger-normal {
+    background-color: #A05252 ; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+}
+.button-danger-normal:hover {
+    background-color: #B35E5E; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.button-danger-normal:active {
+    background-color: #8C4444; /* Couleur de fond lorsque le bouton est cliqué */
+}
+/* Bouton Survolé */
+.button-primaire-hover {
+    background-color: #0f4258; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.button-secondaire-hover {
+    background-color: #1A7ABF; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.button-tertiaire-hover {
+    background-color: #b3ccdc; /* Couleur de fond normale */
+    color: #145474; /* Couleur du texte normale */
+}
+.button-danger-hover {
+    background-color: #B35E5E; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+/* Bouton Actif */
+.button-primaire-active {
+    background-color: #0C3548; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour l'état actif */
+}
+.button-secondaire-active {
+    background-color: #1A5A8D; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour l'état actif */
+}
+.button-tertiaire-active {
+    background-color: #a1bacd; /* Couleur de fond normale */
+    color: #145474; /* Couleur du texte normale */
+}
+.button-danger-active {
+    background-color: #8C4444; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour l'état actif */
+}
+
+/* Bouton Désactivé */
+.button-primaire-disabled {
+    background-color: #e3f1fb; /* Couleur de fond désactivée */
+    color: #4db7e3; /* Couleur du texte désactivé */
+    cursor: not-allowed; /* Curseur non autorisé */
+    opacity: 0.6; /* Opacité réduite pour l'effet désactivé */
+}
+.button-secondaire-disabled {
+    background-color: #d6f0f7; /* Couleur de fond désactivée */
+    color: #3ea7d2; /* Couleur du texte désactivé */
+    cursor: not-allowed; /* Curseur non autorisé */
+    opacity: 0.6; /* Opacité réduite pour l'effet désactivé */
+}
+.button-tertiaire-disabled {
+    background-color: #e8f0f6; /* Couleur de fond normale */
+    cursor: not-allowed; /* Curseur non autorisé */
+    color: #6eabc2; /* Couleur du texte normale */
+}
+.button-danger-disabled {
+    background-color: #f7edec; /* Couleur de fond désactivée */
+    color: #d39d99; /* Couleur du texte désactivé */
+    cursor: not-allowed; /* Curseur non autorisé */
+    opacity: 0.6; /* Opacité réduite pour l'effet désactivé */
+}
+/* Styles pour l'icône */
+button i {
+    font-size: 16px; /* Taille de l'icône */
+    margin-right: 8px; /* Espace entre l'icône et le texte */
+}
+.fa-home {
+    margin-left: 20%;
+}

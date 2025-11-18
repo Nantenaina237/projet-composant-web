@@ -1,0 +1,41 @@
+
+-- SCRIPT SQL GENERÉ AUTOMATIQUEMENT POUR PGADMIN
+-- Base de données: component_library
+-- Généré le: 2025-10-25T04:17:25.003Z
+
+CREATE TABLE IF NOT EXISTS composants (
+    IdComposant SERIAL PRIMARY KEY,
+    Category VARCHAR(20) NOT NULL,
+    Titre VARCHAR(100) NOT NULL,
+    Nom VARCHAR(20) NOT NULL,
+    Description TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS codes (
+    IdCode SERIAL PRIMARY KEY,
+    language VARCHAR(20) NOT NULL,
+    Code TEXT NOT NULL,
+    IdComposant INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (IdComposant) REFERENCES composants(IdComposant) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS autres (
+    IdAutre SERIAL PRIMARY KEY,
+    Titreautre VARCHAR(20) NOT NULL,
+    Descriptionautre TEXT NOT NULL,
+    IdComposant INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (IdComposant) REFERENCES composants(IdComposant) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS codeautres (
+    IdCodeautre SERIAL PRIMARY KEY,
+    Language VARCHAR(20) NOT NULL,
+    Code TEXT NOT NULL,
+    IdAutre INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (IdAutre) REFERENCES autres(IdAutre) ON DELETE CASCADE
+);

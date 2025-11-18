@@ -1,0 +1,56 @@
+.btn-submit {
+    background-color: #145474; /* Couleur du bouton de soumission */
+    color: #FFFFFF; /* Couleur du texte */
+}
+
+.btn-submit:hover {
+    background-color: #0f4258; /* Couleur au survol */
+    color: #FFFFFF;
+}
+.button-danger-normal {
+    background-color: #A05252 ; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+}
+.button-danger-normal:hover {
+    background-color: #B35E5E; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+    transition: background-color 0.3s ease; /* Transition douce pour le survol */
+}
+.error-message {
+    color: #B35E5E;
+}
+.alert-1{
+    background-color: #cc69694d;
+}
+.button-secondaire-normal {
+    background-color: #2594c4; /* Couleur de fond normale */
+    color: #FFFFFF; /* Couleur du texte normale */
+}
+.alert-success {
+    background-color: #72a78e;
+    border : 2px solid #00ff4870;
+}
+.alert-2 {
+    background-color: #72a78e6c;
+}
+.alert-danger {
+    border: 2px solid #a05252;
+}
+.alert-3 {
+    background-color: rgba(203, 238, 247, 0.281);
+}
+
+.alert-4 {
+    background-color: #ffe57317;
+}
+.alert-info {
+    background-color: #c8dee8;
+    border: 2px solid #98d2ec;
+}
+.alert-warning {
+    border: 2px solid #ffc107;
+}
+.button-tertiaire-normal {
+    background-color: #c8dee8; /* Couleur de fond normale */
+    color: #145474; /* Couleur du texte normale */
+}
