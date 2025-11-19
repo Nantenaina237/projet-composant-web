@@ -43,14 +43,16 @@ const Nav = () => {
                     
                     <div className="flex-1">
                         <div className="chercher relative w-full max-w-md">
-                            <Search className="absolute right-1 top-2.5 w-5 h-5 text-gray-400 dark:text-gray-300" strokeWidth={2} />
+                            <Search className="absolute left-1 top-2.5 w-5 h-5 text-gray-400 dark:text-gray-300" strokeWidth={2} />
                             <input 
                                 type="text" 
-                                placeholder="Search here component" 
+                                placeholder="Search components..." 
                                 value={searchQuery} 
                                 onChange={(e) => setSearchQuery(e.target.value)} 
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-[#262626] text-gray-800 dark:text-white transition-all duration-300" 
+                                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-[#262626] text-gray-800 dark:text-white transition-all duration-300" 
                             />
+
+                            
                         </div>
                     </div>
                 </div>

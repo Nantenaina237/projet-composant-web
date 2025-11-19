@@ -81,6 +81,8 @@ const Sidebar = ({
                     
                     <h1 className="text-xl font-bold text-white mb-2"> Bibliothèque </h1>
                     
+
+                    
                     {/* Barre de recherche */}
                     <div className="relative mb-3"> {/* Réduit de mb-4 à mb-3 */}
                         <Search className="absolute left-3 top-2.5 w-5 h-5 text-gray-400 dark:text-gray-300" strokeWidth={2} />
