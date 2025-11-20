@@ -2,7 +2,7 @@ import logo from '../../assets/color_logo_transparent.png';
 
 const MyFooter = () => {
     return (
-        <footer className="footer border-t border-gray-300 dark:border-gray-600 px-8 py-8 ml-80 bg-white dark:bg-[#1a1a1a] transition-colors duration-300">
+        <footer className="footer border-t border-gray-300 dark:border-gray-600 px-8 py-8 ml-64 bg-white dark:bg-[#1a1a1a] transition-colors duration-300">
             <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="items-center space-x-4">
                     <div className="flex items-center space-x-2 mb-5">

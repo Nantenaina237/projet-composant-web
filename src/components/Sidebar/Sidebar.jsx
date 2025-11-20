@@ -71,7 +71,7 @@ const Sidebar = ({
     };
 
     return (
-        <aside className={`hidden md:block w-80 h-screen fixed left-0 top-0 overflow-y-auto shadow-xl border-r transition-colors duration-300 ${
+        <aside className={`hidden md:block w-64 h-screen fixed left-0 top-0 overflow-y-auto shadow-xl border-r transition-colors duration-300 ${
             isDarkMode 
                 ? 'bg-[#1a1a1a] text-white border-[#333333]' 
                 : 'bg-[#145474] text-white border-[#1a6a9a]'
@@ -154,9 +154,9 @@ const Sidebar = ({
                     {!activeSubcategory ? (
                         // Affichage des CATÉGORIES avec SOUS-CATÉGORIES
                         filteredMenu.map((category, index) => (
-                            <div key={index} className={`border-b pb-1 ${
-                                isDarkMode ? 'border-gray-600' : 'border-blue-400'
-                            }`}> {/* Réduit de pb-2 à pb-1 */}
+                            <div key={index} className="pb-1">
+
+                            {/* Réduit de pb-2 à pb-1 */}
                                 <div 
                                     className={`flex items-center justify-between cursor-pointer p-2.5 rounded-lg transition-colors ${
                                         isDarkMode 
@@ -254,8 +254,8 @@ const Sidebar = ({
                             </>
                         ) : (
                             <>
-                                <div>📁 Sous-catégorie: {activeSubcategory}</div>
-                                <div>📦 {composantsInSubcategory.length} composants</div>
+                                <div> Sous-catégorie: {activeSubcategory}</div>
+                                <div> {composantsInSubcategory.length} composants</div>
                             </>
                         )}
                     </div>

@@ -219,9 +219,9 @@ export default function Formulaire() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Navbar avec ml-80 pour éviter le sidebar */}
-      <div className="sticky top-0 z-40 ml-80">
+    <div className="mt-16 flex flex-col min-h-screen">
+      {/* Navbar avec ml-64 pour éviter le sidebar */}
+      <div className="sticky top-0 z-40 ml-64">
         <Nav />
       </div>
       
@@ -240,8 +240,8 @@ export default function Formulaire() {
           setComposantsInSubcategory={setComposantsInSubcategory}
         />
 
-        {/* Contenu principal avec ml-80 pour éviter le sidebar */}
-        <main className={`flex-1 overflow-y-auto ml-80 transition-colors duration-300 ${
+        {/* Contenu principal avec ml-64 pour éviter le sidebar */}
+        <main className={`flex-1 overflow-y-auto ml-64 transition-colors duration-300 ${
           isDarkMode ? 'bg-[#0d0d0d] text-white' : 'bg-[#C8DDE7] text-gray-800'
         }`}>
           <div className="max-w-6xl mx-auto p-8">

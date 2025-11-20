@@ -3,6 +3,7 @@ import '../../index.css';
 import { useTransformedData } from '../../hooks/useTransformedData';
 import Sidebar from '../Sidebar/Sidebar';
 import { useTheme } from '../context/ThemeContext';
+import { CodeSquare } from "lucide-react";
 
 const Principale = () => {
     const [copyStatus, setCopyStatus] = useState('');
@@ -310,7 +311,7 @@ const Principale = () => {
             />
 
             {/* Contenu principal avec défilement */}
-            <main className={`flex-1 overflow-y-auto ml-80 transition-colors duration-300 ${
+            <main className={`flex-1 overflow-y-auto ml-64 mt-16 transition-colors duration-300 ${
                 isDarkMode ? 'bg-[#0d0d0d] text-white' : 'bg-[#C8DDE7] text-gray-800'
             }`}>
                 <div className="p-8">
@@ -416,30 +417,30 @@ const Principale = () => {
                         <div className="max-w-6xl mx-auto">
                             <div className="mb-8">
                                 <h1 className="text-4xl font-bold mb-4 text-primary-600 ">
-                                     Bibliothèque de Composants
+                                     Component Library
                                 </h1>
                                 <p className={`text-xl mb-6 ${
                                     isDarkMode ? 'text-gray-300' : 'text-gray-600'
                                 }`}>
-                                    Découvrez tous vos composants réutilisables avec leurs codes sources
+                                    Explore all your reusable components with their source code.
                                 </p>
                                 
                                 {/* Statistiques rapides */}
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
                                     {[
-                                        { value: Composants.length, label: 'Composants', color: 'blue' },
+                                        { value: Composants.length, label: 'Component', color: 'blue' },
                                         { 
                                             value: new Set(Composants.flatMap(comp => Object.values(comp)[0][0].category)).size, 
-                                            label: 'Catégories', 
+                                            label: 'Categories ', 
                                             color: 'green' 
                                         },
-                                        { value: favorites.length, label: 'Favoris', color: 'purple' },
+                                        { value: favorites.length, label: 'Favorites', color: 'purple' },
                                         { 
                                             value: Composants.filter(comp => {
                                                 const data = Object.values(comp)[0][0];
                                                 return data.codeSnippet?.find(obj => obj.REACT && !obj.REACT.includes('non disponible'));
                                             }).length, 
-                                            label: 'Composants React', 
+                                            label: 'Component React', 
                                             color: 'blue' 
                                         }
                                     ].map((stat, index) => (
@@ -465,7 +466,7 @@ const Principale = () => {
                                 </div>
                             </div>
 
-                            <h2 className="text-2xl font-bold mb-6 text-primary-600">Tous les Composants</h2>
+                            <h2 className="text-2xl font-bold mb-6 text-primary-600">All Components</h2>
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {Composants.map((composantObj, index) => {
@@ -618,8 +619,9 @@ const Principale = () => {
 
                                 {/* Code Snippet */}
                                 <div className="mb-8">
-                                    <h2 className="text-2xl font-bold mb-4">
-                                        💻 Implémentation
+                                    <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                                        <CodeSquare   className="w-6 h-6" />
+                                       CODE
                                     </h2>
                                     {renderCodePreview(activeComponentData.codeSnippet)}
                                 </div>
