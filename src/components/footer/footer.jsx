@@ -8,26 +8,26 @@ const MyFooter = () => {
                     <div className="flex items-center space-x-2 mb-5">
                         <img src={logo} alt="Logo" className="h-20"/> <br />
                     </div>
-                    <p className="text-gray-700 dark:text-gray-300">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Sit magnam quasi perferendis quibusdam animi omnis porro corrupti magni obcaecati a.</p>
+                    <p className="text-gray-700 dark:text-gray-300">Créée en 2022, TEMPUS DONUM cherche à fournir aux petites et moyennes entreprises des solutions informatiques qui génèrent l’efficacité et la productivité dont elles ont besoin pour passer au niveau supérieur. Quelle que soit votre situation, TEMPUS DONUM vous aide à tirer le meilleur parti de vos investissements informatiques.</p>
                 </div>
                 
                 <div>
-                    <h3 className="text-xl font-bold mb-4 text-primary-600 dark:text-white ">Menue</h3>
+                    <h3 className="text-xl font-bold mb-4 text-primary-600 dark:text-white ">TECHNOLOGIES</h3>
                     <ul className="space-y-2">
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Documentation</a></li>
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Tableau</a></li>
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Grid</a></li>
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Composants</a></li>
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Page complet</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">React</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Node</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Postgres</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Bootsrap</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Tailwind</a></li>
                     </ul> 
                 </div>
                 
                 <div>
-                    <h3 className="text-xl font-bold mb-4 text-primary-600 dark:text-white ">Navigation</h3>
+                    <h3 className="text-xl font-bold mb-4 text-primary-600 dark:text-white ">RESSOURCE</h3>
                     <ul className="space-y-2">
                         <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Documents</a></li>
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Get start</a></li>
-                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Tutorials</a></li>
+                        <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Youtube</a></li>
                         <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Formulaire</a></li>
                         <li><a href="#" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Help</a></li>
                     </ul>

@@ -323,8 +323,8 @@ const Principale = () => {
                                     <div className={`h-6 border-l ${
                                         isDarkMode ? 'border-gray-600' : 'border-gray-300'
                                     }`}></div>
-                                    <h1 className="text-2xl font-bold">
-                                        📁 {activeSubcategory}
+                                     <h1 className="text-2xl font-bold mb-4 text-primary-600 ">
+                                         {activeSubcategory}
                                     </h1>
                                 </div>
                                 

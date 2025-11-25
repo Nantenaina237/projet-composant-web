@@ -4,6 +4,7 @@ import Nav from '../section/navbar/nav';
 import MyFooter from '../footer/footer';
 import Sidebar from '../Sidebar/Sidebar';
 import { useTheme } from '../context/ThemeContext';
+import { FaSave, FaSpinner } from 'react-icons/fa';
 
 export default function Formulaire() {
   const [formData, setFormData] = useState({
@@ -39,7 +40,7 @@ export default function Formulaire() {
     'GRID', 
     'NAVIGATION',
     'PAGE COMPLET',
-    'FORMES'
+    'FORMES',
   ];
 
   // Sous-catégories prédéfinies
@@ -135,7 +136,7 @@ export default function Formulaire() {
         codeContent: ''
       }));
     } else {
-      setMessage({ type: 'error', text: 'Veuillez sélectionner un type et saisir du code' });
+      setMessage({ type: 'error', text: 'Please select a type and enter the code' });
     }
   };
 
@@ -164,12 +165,12 @@ export default function Formulaire() {
     const finalSubtype = showNewSubtype ? formData.newSubtype : formData.subtype;
     
     if (!finalType || !finalSubtype || !formData.composant || !formData.description) {
-      setMessage({ type: 'error', text: 'Veuillez remplir tous les champs obligatoires' });
+      setMessage({ type: 'error', text: 'Please fill in all required fields' });
       return;
     }
 
     if (codes.length === 0) {
-      setMessage({ type: 'error', text: 'Veuillez ajouter au moins un code' });
+      setMessage({ type: 'error', text: 'Please add at least one code' });
       return;
     }
 
@@ -249,7 +250,7 @@ export default function Formulaire() {
               isDarkMode ? 'bg-[#1a1a1a] text-white border border-gray-700' : 'bg-white text-gray-800'
             }`}>
               <h1 className="text-3xl font-bold mb-8 text-center text-[#145474]"> 
-                 Ajouter un nouveau composant 
+                Add new component  
               </h1>
 
               {/* Message de statut */}
@@ -269,7 +270,7 @@ export default function Formulaire() {
                   {/* Catégorie avec bouton "Autre" */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Catégorie *
+                      Category
                     </label>
                     
                     {!showNewType ? (
@@ -281,7 +282,7 @@ export default function Formulaire() {
                           className="flex-1 px-3 py-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md bg-white dark:bg-[#262626] text-gray-800 dark:text-white"
                           required
                         >
-                          <option value="">Sélectionnez une catégorie</option>
+                          <option value="">Select a category</option>
                           {predefinedCategories.map(category => (
                             <option key={category} value={category}>
                               {category}
@@ -294,7 +295,7 @@ export default function Formulaire() {
                           onClick={handleAddNewType}
                           className="bg-[#2594C4] hover:bg-[#1A7ABF] text-white px-4 py-2 rounded-lg transition-colors"
                         >
-                          + Autre
+                          + Other
                         </button>
                       </div>
                     ) : (
@@ -304,7 +305,7 @@ export default function Formulaire() {
                           name="newType"
                           value={formData.newType}
                           onChange={handleChange}
-                          placeholder="Nouvelle catégorie..."
+                          placeholder="new category..."
                           className="flex-1 px-3 py-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md bg-white dark:bg-[#262626] text-gray-800 dark:text-white"
                           required
                         />
@@ -320,7 +321,7 @@ export default function Formulaire() {
                     
                     {showNewType && (
                       <p className="text-sm text-green-600 dark:text-green-400 mt-2">
-                        ✅ Création d'une nouvelle catégorie
+                        ✅ Creating a new category 
                       </p>
                     )}
                   </div>
@@ -328,7 +329,7 @@ export default function Formulaire() {
                   {/* Sous-catégorie */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Sous-catégorie *
+                      Subcategory 
                     </label>
                     
                     {!showNewSubtype ? (
@@ -341,7 +342,7 @@ export default function Formulaire() {
                           disabled={!formData.type && !showNewType}
                           required
                         >
-                          <option value="">Sélectionnez une sous-catégorie</option>
+                          <option value="">Select a subcategory</option>
                           {subCategories.map(subCat => (
                             <option key={subCat} value={subCat}>
                               {subCat}
@@ -355,7 +356,7 @@ export default function Formulaire() {
                           className="bg-[#2594C4] hover:bg-[#1A7ABF] text-white px-4 py-2 rounded-lg transition-colors"
                           disabled={!formData.type && !showNewType}
                         >
-                          + Autre
+                          + Other
                         </button>
                       </div>
                     ) : (
@@ -381,7 +382,7 @@ export default function Formulaire() {
                     
                     {showNewSubtype && (
                       <p className="text-sm text-green-600 dark:text-green-400 mt-2">
-                        ✅ Création d'une nouvelle sous-catégorie
+                        ✅ Creating a new subcategory
                       </p>
                     )}
                   </div>
@@ -391,7 +392,7 @@ export default function Formulaire() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Nom du composant *
+                      Component name
                     </label>
                     <input 
                       name="composant" 
@@ -403,7 +404,7 @@ export default function Formulaire() {
                     />
                     
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 mt-4">
-                      Type de technologie
+                      Technology type
                     </label>
                     <select 
                       name="composantType" 
@@ -411,7 +412,7 @@ export default function Formulaire() {
                       onChange={handleChange}
                       className="w-full px-4 py-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md bg-white dark:bg-[#262626] text-gray-800 dark:text-white"
                     >
-                      <option value="">Type de technologie</option>
+                      <option value="">Technology type</option>
                       <option value="HTML">Code HTML</option>
                       <option value="REACT">Code REACT</option>
                       <option value="VUE">Code VUE</option>
@@ -421,13 +422,13 @@ export default function Formulaire() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Description *
+                      Description
                     </label>
                     <textarea 
                       name="description" 
                       value={formData.description}
                       onChange={handleChange}
-                      placeholder="Description détaillée du composant..." 
+                      placeholder="Detailed description of the component..." 
                       rows="3" 
                       className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-md resize-none bg-white dark:bg-[#262626] text-gray-800 dark:text-white"
                       required
@@ -438,13 +439,13 @@ export default function Formulaire() {
                 {/* Ajout de code */}
                 <div className="border-t border-gray-300 dark:border-gray-600 pt-6">
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Codes du Composant</h3>
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Component Codes</h3>
                     <button 
                       type="button"
                       onClick={handleAddCode}
                       className="bg-[#2594C4] hover:bg-[#1A7ABF] text-white px-4 py-2 rounded-lg transition-colors"
                     >
-                      + Ajouter Code
+                      + Add Code
                     </button>
                   </div>
 
@@ -455,7 +456,7 @@ export default function Formulaire() {
                       onChange={(e) => setFormData(prev => ({ ...prev, composantType: e.target.value }))}
                       className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-[#262626] text-gray-800 dark:text-white"
                     >
-                      <option value="">Sélectionnez un langage</option>
+                      <option value="">Select a language</option>
                       <option value="HTML">HTML</option>
                       <option value="REACT">REACT</option>
                       <option value="VUE">VUE</option>
@@ -466,7 +467,7 @@ export default function Formulaire() {
                       <textarea
                         value={formData.codeContent}
                         onChange={(e) => setFormData(prev => ({ ...prev, codeContent: e.target.value }))}
-                        placeholder="Collez votre code ici..."
+                        placeholder="Paste your code here..."
                         rows="2"
                         className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none bg-white dark:bg-[#262626] text-gray-800 dark:text-white"
                       />
@@ -520,7 +521,7 @@ export default function Formulaire() {
                         : 'bg-[#145474] hover:bg-[#0f4258] hover:scale-105 focus:ring-[#145474]'
                     } text-white`}
                   >
-                    {loading ? '⏳ Enregistrement...' : '💾 Enregistrer le Composant'}
+                    {loading ? <span className="flex items-center"><FaSpinner className="animate-spin mr-2" /> Enregistrement...</span> : <span className="flex items-center"><FaSave className="mr-2" /> Save the Component </span>}
                   </button>
                 </div>
               </form>
