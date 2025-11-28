@@ -8,7 +8,7 @@ const MyFooter = () => {
                     <div className="flex items-center space-x-2 mb-5">
                         <img src={logo} alt="Logo" className="h-20"/> <br />
                     </div>
-                    <p className="text-gray-700 dark:text-gray-300">Créée en 2022, TEMPUS DONUM cherche à fournir aux petites et moyennes entreprises des solutions informatiques qui génèrent l’efficacité et la productivité dont elles ont besoin pour passer au niveau supérieur. Quelle que soit votre situation, TEMPUS DONUM vous aide à tirer le meilleur parti de vos investissements informatiques.</p>
+                    <p className="text-gray-700 dark:text-gray-300">Founded in 2022, TEMPUS DONUM aims to provide small and medium-sized businesses with IT solutions that generate the efficiency and productivity they need to reach the next level. Whatever your situation, TEMPUS DONUM helps you get the most out of your IT investments.</p>
                 </div>
                 
                 <div>

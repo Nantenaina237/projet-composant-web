@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import '../../index.css';
 import { useTransformedData } from '../../hooks/useTransformedData';
 import Sidebar from '../Sidebar/Sidebar';
 import { useTheme } from '../context/ThemeContext';
-import { CodeSquare } from "lucide-react";
+import { CodeSquare, Edit, Save, X } from "lucide-react";
+import { useNavigate } from 'react-router-dom';
+import { FaPlus } from 'react-icons/fa';
+import { api } from '../../services/api';
 
 const Principale = () => {
     const [copyStatus, setCopyStatus] = useState('');
@@ -13,9 +16,59 @@ const Principale = () => {
     const [favorites, setFavorites] = useState([]);
     const [activeSubcategory, setActiveSubcategory] = useState('');
     const [composantsInSubcategory, setComposantsInSubcategory] = useState([]);
+    const [resetScroll, setResetScroll] = useState(0);
+    
+    // États pour l'édition par composant
+    const [editingStates, setEditingStates] = useState({});
+    const [editedValues, setEditedValues] = useState({});
+    const [saving, setSaving] = useState(false);
 
     const { Menu, Composants, loading, error, refetch } = useTransformedData();
     const { isDarkMode } = useTheme();
+    const navigate = useNavigate();
+    const mainContentRef = useRef(null);
+
+    // Fonctions utilitaires pour gérer l'édition par composant
+    const getEditingState = (componentName, field) => {
+        return editingStates[componentName]?.[field] || false;
+    };
+
+    const setEditingState = (componentName, field, value) => {
+        setEditingStates(prev => ({
+            ...prev,
+            [componentName]: {
+                ...prev[componentName],
+                [field]: value
+            }
+        }));
+    };
+
+    const getEditedValue = (componentName, field) => {
+        return editedValues[componentName]?.[field] || '';
+    };
+
+    const setEditedValue = (componentName, field, value) => {
+        setEditedValues(prev => ({
+            ...prev,
+            [componentName]: {
+                ...prev[componentName],
+                [field]: value
+            }
+        }));
+    };
+
+    const resetEditingStates = (componentName) => {
+        setEditingStates(prev => {
+            const newState = { ...prev };
+            delete newState[componentName];
+            return newState;
+        });
+        setEditedValues(prev => {
+            const newState = { ...prev };
+            delete newState[componentName];
+            return newState;
+        });
+    };
 
     // Charger les favoris depuis le localStorage
     useEffect(() => {
@@ -30,6 +83,11 @@ const Principale = () => {
         localStorage.setItem('componentFavorites', JSON.stringify(favorites));
     }, [favorites]);
 
+    // Réinitialiser les états d'édition quand on change de composant
+    useEffect(() => {
+        resetEditingStates(activePrincipale);
+    }, [activePrincipale]);
+
     // Filtrer les composants par sous-catégorie
     useEffect(() => {
         if (activeSubcategory) {
@@ -39,19 +97,46 @@ const Principale = () => {
                 return composantData.subcategory === activeSubcategory;
             });
             setComposantsInSubcategory(filtered);
+            setResetScroll(prev => prev + 1);
         }
     }, [activeSubcategory, Composants]);
+
+    // RÉINITIALISATION FORCÉE DU SCROLL
+    useEffect(() => {
+        if (resetScroll > 0) {
+            setTimeout(() => {
+                if (mainContentRef.current) {
+                    mainContentRef.current.scrollTo({ top: 0, behavior: 'instant' });
+                    mainContentRef.current.scrollTop = 0;
+                }
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }, 10);
+
+            setTimeout(() => {
+                if (mainContentRef.current) {
+                    mainContentRef.current.scrollTo({ top: 0, behavior: 'instant' });
+                }
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }, 100);
+        }
+    }, [resetScroll]);
+
+    // Réinitialiser le scroll quand on change de composant individuel
+    useEffect(() => {
+        if (activePrincipale) {
+            setTimeout(() => {
+                if (mainContentRef.current) {
+                    mainContentRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }, 100);
+        }
+    }, [activePrincipale]);
 
     const handleCopy = async (codeSnippet) => {
         try {
             const snippetObj = codeSnippet.find(obj => obj.hasOwnProperty(activeTab));
             const codeToCopy = snippetObj ? snippetObj[activeTab] : '';
-            
-            console.log('📋 Copie du code:', {
-                activeTab,
-                codeLength: codeToCopy.length
-            });
-            
+
             if (codeToCopy) {
                 await navigator.clipboard.writeText(codeToCopy);
                 setCopyStatus('✅ Copié !');
@@ -67,8 +152,182 @@ const Principale = () => {
         }
     };
 
+    // Fonction pour démarrer l'édition du code
+    const startEditingCode = (componentName, codeSnippet) => {
+        const snippetObj = codeSnippet.find(obj => obj.hasOwnProperty(activeTab));
+        const currentCode = snippetObj ? snippetObj[activeTab] : '';
+        setEditedValue(componentName, 'code', currentCode);
+        setEditingState(componentName, 'code', true);
+    };
+
+    // Fonction pour démarrer l'édition de la description
+    const startEditingDescription = (componentName, currentDescription) => {
+        setEditedValue(componentName, 'description', currentDescription);
+        setEditingState(componentName, 'description', true);
+    };
+
+    // Fonction pour démarrer l'édition du nom
+    const startEditingName = (componentName, currentName) => {
+        setEditedValue(componentName, 'name', currentName);
+        setEditingState(componentName, 'name', true);
+    };
+
+    // Fonction pour sauvegarder les modifications
+    const saveChanges = async (componentName, codeSnippet, currentDescription) => {
+        setSaving(true);
+        try {
+            console.log('💾 Début sauvegarde pour:', componentName);
+            
+            // Récupérer tous les composants pour trouver l'ID
+            const composantResponse = await api.get('/composants');
+            const composant = composantResponse.find(comp => comp.Nom === componentName);
+            
+            if (!composant) {
+                throw new Error(`Composant "${componentName}" non trouvé`);
+            }
+
+            console.log('🔍 Composant trouvé:', { 
+                id: composant.IdComposant, 
+                name: composant.Nom 
+            });
+
+            const updates = [];
+            const errors = [];
+
+            // Sauvegarder le code modifié
+            if (getEditingState(componentName, 'code') && getEditedValue(componentName, 'code').trim()) {
+                try {
+                    // Récupérer tous les codes pour trouver le code existant
+                    const codesResponse = await api.get('/codes');
+                    const existingCode = codesResponse.find(code => 
+                        code.IdComposant === composant.IdComposant && 
+                        code.language && code.language.toUpperCase() === activeTab
+                    );
+
+                    if (existingCode) {
+                        // Mettre à jour le code existant
+                        await api.put(`/codes/${existingCode.IdCode}`, {
+                            language: activeTab,
+                            Code: getEditedValue(componentName, 'code'),
+                            IdComposant: composant.IdComposant
+                        });
+                        console.log('✅ Code mis à jour:', { 
+                            id: existingCode.IdCode, 
+                            language: activeTab 
+                        });
+                    } else {
+                        // Créer un nouveau code si aucun n'existe
+                        await api.post('/codes', {
+                            language: activeTab,
+                            Code: getEditedValue(componentName, 'code'),
+                            IdComposant: composant.IdComposant
+                        });
+                        console.log('✅ Nouveau code créé:', { language: activeTab });
+                    }
+                    updates.push('code');
+                } catch (error) {
+                    console.error('❌ Erreur sauvegarde code:', error);
+                    errors.push('code');
+                }
+            }
+
+            // Sauvegarder la description modifiée
+            if (getEditingState(componentName, 'description') && getEditedValue(componentName, 'description').trim()) {
+                try {
+                    await api.put(`/composants/${composant.IdComposant}`, {
+                        Category: composant.Category,
+                        Titre: composant.Titre,
+                        Nom: composant.Nom,
+                        Description: getEditedValue(componentName, 'description')
+                    });
+                    console.log('✅ Description mise à jour');
+                    updates.push('description');
+                } catch (error) {
+                    console.error('❌ Erreur sauvegarde description:', error);
+                    errors.push('description');
+                }
+            }
+
+            // Recharger les données seulement si au moins une mise à jour a réussi
+            if (updates.length > 0) {
+                await refetch();
+                console.log('✅ Données rechargées');
+            }
+
+            // Réinitialiser les états d'édition pour ce composant
+            resetEditingStates(componentName);
+
+            // Afficher un message de statut
+            if (errors.length > 0 && updates.length === 0) {
+                setCopyStatus(`❌ Erreur: ${errors.join(' et ')}`);
+            } else if (errors.length > 0) {
+                setCopyStatus(`⚠️ Partiellement sauvegardé: ${updates.join(' et ')} OK, ${errors.join(' et ')} échoué`);
+            } else if (updates.length > 0) {
+                setCopyStatus(`✅ ${updates.join(' et ')} sauvegardé(s) !`);
+            } else {
+                setCopyStatus('ℹ️ Aucune modification à sauvegarder');
+            }
+
+            setTimeout(() => setCopyStatus(''), 3000);
+
+        } catch (error) {
+            console.error('❌ Erreur générale sauvegarde:', error);
+            setCopyStatus(`❌ Erreur: ${error.message}`);
+            setTimeout(() => setCopyStatus(''), 3000);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // Fonction pour sauvegarder le nom modifié
+    const saveNameChanges = async (componentName, newName) => {
+        setSaving(true);
+        try {
+            console.log('💾 Sauvegarde du nom:', { ancien: componentName, nouveau: newName });
+            
+            // Récupérer tous les composants pour trouver l'ID
+            const composantResponse = await api.get('/composants');
+            const composant = composantResponse.find(comp => comp.Nom === componentName);
+            
+            if (!composant) {
+                throw new Error(`Composant "${componentName}" non trouvé`);
+            }
+
+            // Mettre à jour le nom du composant
+            await api.put(`/composants/${composant.IdComposant}`, {
+                Category: composant.Category,
+                Titre: composant.Titre,
+                Nom: newName,
+                Description: composant.Description
+            });
+
+            console.log('✅ Nom mis à jour');
+
+            // Recharger les données
+            await refetch();
+
+            // Réinitialiser l'état d'édition pour ce composant
+            resetEditingStates(componentName);
+
+            // Afficher un message de succès
+            setCopyStatus('✅ Nom sauvegardé !');
+            setTimeout(() => setCopyStatus(''), 3000);
+
+        } catch (error) {
+            console.error('❌ Erreur sauvegarde nom:', error);
+            setCopyStatus('❌ Erreur sauvegarde nom');
+            setTimeout(() => setCopyStatus(''), 3000);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // Fonction pour annuler l'édition
+    const cancelEditing = (componentName) => {
+        resetEditingStates(componentName);
+    };
+
     const toggleFavorite = (componentName) => {
-        console.log('⭐ Toggle favoris:', componentName);
         setFavorites(prev => {
             if (prev.includes(componentName)) {
                 return prev.filter(name => name !== componentName);
@@ -88,14 +347,26 @@ const Principale = () => {
 
     const getActiveComponentData = () => {
         if (!activePrincipale) return null;
-        
+
         const dataObject = Composants.find(obj => obj[activePrincipale]);
         const componentData = dataObject ? dataObject[activePrincipale][0] : null;
-        
+
         return componentData;
     };
 
-    const renderCodePreview = (codeSnippet) => {
+    const handleSubcategoryChange = (subcategory) => {
+        setActiveSubcategory(subcategory);
+        setActivePrincipale('');
+        setResetScroll(prev => prev + 1);
+    };
+
+    const handleBackToCategories = () => {
+        setActiveSubcategory('');
+        setActivePrincipale('');
+        setResetScroll(prev => prev + 1);
+    };
+
+    const renderCodePreview = (codeSnippet, componentName) => {
         if (!codeSnippet || !Array.isArray(codeSnippet)) {
             return (
                 <div className="bg-gray-900 rounded-lg overflow-hidden mb-6">
@@ -108,11 +379,13 @@ const Principale = () => {
 
         const snippetObj = codeSnippet.find(obj => obj && obj.hasOwnProperty(activeTab));
         const rawCode = snippetObj ? snippetObj[activeTab] : `// Aucun code ${activeTab} disponible`;
-        
-        // Nettoyer le code : supprimer tous les espaces vides à la fin
+
         const cleanedCode = rawCode.replace(/\s+$/, '');
         const lines = cleanedCode.split('\n');
-        
+
+        const isEditingCode = getEditingState(componentName, 'code');
+        const currentEditedCode = getEditedValue(componentName, 'code');
+
         return (
             <div className="bg-gray-900 rounded-lg overflow-hidden mb-6 border border-gray-700">
                 <div className="flex flex-wrap items-center justify-between border-b border-gray-700 bg-gray-800">
@@ -120,38 +393,72 @@ const Principale = () => {
                         {['HTML', 'REACT', 'VUE', 'ANGULAR'].map(lang => (
                             <button
                                 key={lang}
-                                className={`px-4 py-3 text-sm font-medium transition-colors ${
-                                    activeTab === lang 
-                                        ? 'bg-gray-900 text-white border-b-2 border-blue-500' 
+                                className={`px-4 py-3 text-sm font-medium transition-colors ${activeTab === lang
+                                        ? 'bg-gray-900 text-white border-b-2 border-blue-500'
                                         : 'text-gray-300 hover:text-white hover:bg-gray-700'
-                                }`}
-                                onClick={() => setActiveTab(lang)}
+                                    }`}
+                                onClick={() => {
+                                    setActiveTab(lang);
+                                    if (isEditingCode) {
+                                        cancelEditing(componentName);
+                                    }
+                                }}
+                                disabled={isEditingCode}
                             >
                                 {lang}
                             </button>
                         ))}
                     </div>
-                    
+
                     <div className="flex items-center space-x-3 px-4">
                         <span className="text-xs text-gray-400">
                             {activeTab} • {lines.length} lignes
                         </span>
-                        <button 
-                            className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-sm"
-                            onClick={() => handleCopy(codeSnippet)}
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-                            </svg>
-                            <span>{copyStatus || 'Copier'}</span>
-                        </button>
+                        
+                        {/* Boutons d'édition/sauvegarde du code */}
+                        {isEditingCode ? (
+                            <div className="flex items-center space-x-2">
+                                <button
+                                    className="flex items-center space-x-2 text-green-300 hover:text-green-100 transition-colors bg-green-700 hover:bg-green-600 px-3 py-2 rounded text-sm disabled:opacity-50"
+                                    onClick={() => saveChanges(componentName, codeSnippet, null)}
+                                    disabled={saving}
+                                >
+                                    <Save className="w-4 h-4" />
+                                    <span>{saving ? 'Sauvegarde...' : 'Sauvegarder'}</span>
+                                </button>
+                                <button
+                                    className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-sm"
+                                    onClick={() => cancelEditing(componentName)}
+                                >
+                                    <X className="w-4 h-4" />
+                                    <span>Annuler</span>
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center space-x-2">
+                                <button
+                                    className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-sm"
+                                    onClick={() => handleCopy(codeSnippet)}
+                                >
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                                    </svg>
+                                    <span>{copyStatus || 'Copier'}</span>
+                                </button>
+                                <button
+                                    className="flex items-center space-x-2 text-blue-300 hover:text-blue-100 transition-colors bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded text-sm"
+                                    onClick={() => startEditingCode(componentName, codeSnippet)}
+                                >
+                                    <Edit className="w-4 h-4" />
+                                    <span>Éditer</span>
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
-                
-                {/* Conteneur principal avec défilement */}
+
                 <div className="flex max-h-96 overflow-auto bg-gray-900">
-                    {/* Colonne des numéros de ligne */}
                     <div className="sticky left-0 bg-gray-900 text-gray-500 text-right py-4 text-xs border-r border-gray-700">
                         <div className="px-3 space-y-0.5">
                             {lines.map((_, i) => (
@@ -161,14 +468,22 @@ const Principale = () => {
                             ))}
                         </div>
                     </div>
-                    
-                    {/* Contenu du code */}
+
                     <div className="flex-1 min-w-0">
-                        <pre className="p-4 text-green-400 text-sm font-mono">
-                            <code className="block whitespace-pre">
-                                {cleanedCode}
-                            </code>
-                        </pre>
+                        {isEditingCode ? (
+                            <textarea
+                                value={currentEditedCode}
+                                onChange={(e) => setEditedValue(componentName, 'code', e.target.value)}
+                                className="w-full h-96 p-4 text-green-400 text-sm font-mono bg-gray-800 border border-gray-600 rounded resize-none focus:outline-none focus:border-blue-500"
+                                spellCheck={false}
+                            />
+                        ) : (
+                            <pre className="p-4 text-green-400 text-sm font-mono">
+                                <code className="block whitespace-pre">
+                                    {cleanedCode}
+                                </code>
+                            </pre>
+                        )}
                     </div>
                 </div>
             </div>
@@ -176,70 +491,216 @@ const Principale = () => {
     };
 
     const renderComponentView = (view, name, componentData) => {
-        // Déterminer le type de composant
         const hasReact = componentData?.codeSnippet?.find(obj => obj.REACT && !obj.REACT.includes('non disponible'));
         const hasHTML = componentData?.codeSnippet?.find(obj => obj.HTML && !obj.HTML.includes('non disponible'));
-        
+
         const componentType = hasReact ? 'REACT' : hasHTML ? 'HTML' : 'AUCUN';
 
         return (
-            <div className={`border-2 border-dashed rounded-xl p-6 mb-6 bg-gradient-to-br ${
-                isDarkMode 
-                    ? 'border-gray-600 from-gray-800 to-gray-900' 
-                    : 'border-blue-200 from-blue-50 to-white'
-            }`}>
+            <div className={`border-2 border-dashed rounded-xl p-6 mb-6 bg-gradient-to-br ${isDarkMode
+                ? 'border-gray-600 from-gray-800 to-gray-900'
+                : 'border-blue-200 from-blue-50 to-white'
+                }`}>
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className={`text-lg font-semibold ${
-                        isDarkMode ? 'text-white' : 'text-gray-800'
-                    }`}>
-                        Aperçu Live 
-                        <span className={`text-sm font-normal ml-2 px-2 py-1 rounded ${
-                            componentType === 'REACT' ? 'bg-blue-100 text-blue-800' :
-                            componentType === 'HTML' ? 'bg-green-100 text-green-800' :
-                            'bg-gray-100 text-gray-800'
+                    <h3 className={`text-lg font-semibold ${isDarkMode ? 'text-white' : 'text-gray-800'
                         }`}>
-                            {componentType === 'REACT' ? '⚛️ REACT' : 
-                             componentType === 'HTML' ? '🌐 HTML' : 
-                             '📝 AUCUN CODE'}
+                        Aperçu Live
+                        <span className={`text-sm font-normal ml-2 px-2 py-1 rounded ${componentType === 'REACT' ? 'bg-blue-100 text-blue-800' :
+                            componentType === 'HTML' ? 'bg-green-100 text-green-800' :
+                                'bg-gray-100 text-gray-800'
+                            }`}>
+                            {componentType === 'REACT' ? '⚛️ REACT' :
+                                componentType === 'HTML' ? '🌐 HTML' :
+                                    '📝 AUCUN CODE'}
                         </span>
                     </h3>
-                    <div className="flex items-center space-x-2">
-                        <span className={`text-xs px-2 py-1 rounded ${
-                            isDarkMode 
-                                ? 'bg-blue-900 text-blue-200' 
-                                : 'bg-blue-100 text-blue-800'
-                        }`}>
-                            {componentData?.subcategory}
-                        </span>
-                        <button
-                            onClick={() => toggleFavorite(name)}
-                            className={`p-1 rounded-full transition-colors ${
-                                isDarkMode 
-                                    ? 'hover:bg-yellow-900' 
-                                    : 'hover:bg-yellow-100'
-                            }`}
-                        >
-                            {isFavorite(name) ? (
-                                <span className="text-yellow-500">★</span>
-                            ) : (
-                                <span className={isDarkMode ? 'text-gray-400' : 'text-gray-400'}>☆</span>
-                            )}
-                        </button>
-                    </div>
                 </div>
-                
-                <div className={`flex justify-center items-center min-h-[200px] rounded-lg p-6 ${
-                    isDarkMode ? 'bg-gray-700' : 'bg-white'
-                }`}>
+
+                <div className={`flex justify-center items-center min-h-[200px] rounded-lg p-6 ${isDarkMode ? 'bg-gray-700' : 'bg-white'
+                    }`}>
                     {view || (
-                        <div className={`text-center ${
-                            isDarkMode ? 'text-red-400' : 'text-red-500'
-                        }`}>
+                        <div className={`text-center ${isDarkMode ? 'text-red-400' : 'text-red-500'
+                            }`}>
                             <div className="text-4xl mb-2">⚠️</div>
                             <p>Aucun aperçu disponible</p>
                             <p className="text-sm mt-2">Le composant ne contient pas de code exécutable</p>
                         </div>
                     )}
+                </div>
+            </div>
+        );
+    };
+
+    const renderComponentDetail = (composantObj, index) => {
+        const composantName = Object.keys(composantObj)[0];
+        const composantData = composantObj[composantName][0];
+
+        const isEditingName = getEditingState(composantName, 'name');
+        const isEditingDescription = getEditingState(composantName, 'description');
+        const currentEditedName = getEditedValue(composantName, 'name');
+        const currentEditedDescription = getEditedValue(composantName, 'description');
+
+        return (
+            <div key={index} className={`mb-8 rounded-xl border-2 ${isDarkMode
+                ? 'bg-[#1a1a1a] border-gray-600'
+                : 'bg-white border-gray-200'
+                } shadow-lg`}>
+
+                <div className="p-6">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4">
+                            {/* Section nom avec édition */}
+                            <div className="flex items-center space-x-2">
+                                {isEditingName ? (
+                                    <div className="flex items-center space-x-2">
+                                        <input
+                                            type="text"
+                                            value={currentEditedName}
+                                            onChange={(e) => setEditedValue(composantName, 'name', e.target.value)}
+                                            className={`text-xl font-bold px-3 py-1 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                                isDarkMode 
+                                                    ? 'bg-gray-800 text-white border-gray-600' 
+                                                    : 'bg-white text-gray-800 border-gray-300'
+                                            }`}
+                                            style={!isDarkMode ? { color: '#145474' } : {}}
+                                            autoFocus
+                                        />
+                                        <div className="flex space-x-1">
+                                            <button
+                                                className="flex items-center space-x-1 text-green-600 hover:text-green-800 transition-colors"
+                                                onClick={() => saveNameChanges(composantName, currentEditedName)}
+                                                disabled={saving}
+                                            >
+                                                <Save className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                className="flex items-center space-x-1 text-red-600 hover:text-red-800 transition-colors"
+                                                onClick={() => cancelEditing(composantName)}
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="flex items-center space-x-2">
+                                        <h3
+                                            className={`text-xl font-bold text-center ${isDarkMode ? 'text-white' : ''
+                                                }`}
+                                            style={!isDarkMode ? { color: '#145474' } : {}}
+                                        >
+                                            {composantName}
+                                        </h3>
+                                        <button
+                                            className="flex items-center space-x-1 text-blue-600 hover:text-blue-800 transition-colors"
+                                            onClick={() => startEditingName(composantName, composantName)}
+                                        >
+                                            <Edit className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            <button
+                                onClick={() => toggleFavorite(composantName)}
+                                className={`p-2 rounded-full transition-colors ${isDarkMode
+                                        ? 'hover:bg-yellow-900'
+                                        : 'hover:bg-yellow-50'
+                                    }`}
+                            >
+                                {isFavorite(composantName) ? (
+                                    <span className="text-yellow-500 text-lg">★</span>
+                                ) : (
+                                    <span className={isDarkMode ? 'text-gray-400 text-lg' : 'text-gray-400 text-lg'}>☆</span>
+                                )}
+                            </button>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
+                                    ? 'bg-blue-900 text-blue-200'
+                                    : 'bg-blue-100 text-blue-800'
+                                }`}>
+                                {composantData.category}
+                            </span>
+                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
+                                    ? 'bg-red-900 text-red-200'
+                                    : 'bg-red-100 text-red-800'
+                                }`}>
+                                {composantData.subcategory}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Section description avec édition */}
+                    <div className={`border rounded-lg p-4 mt-4 relative ${isDarkMode
+                            ? 'bg-blue-900 border-blue-700'
+                            : 'bg-blue-50 border-blue-200'
+                        }`}>
+                        <div className="flex justify-between items-start mb-2">
+                            <label className={`text-sm font-medium ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
+                                }`}>
+                                Description du composant:
+                            </label>
+                            
+                            {isEditingDescription ? (
+                                <div className="flex space-x-2">
+                                    <button
+                                        className="flex items-center space-x-1 text-green-600 hover:text-green-800 transition-colors"
+                                        onClick={() => saveChanges(composantName, null, composantData.description)}
+                                        disabled={saving}
+                                    >
+                                        <Save className="w-4 h-4" />
+                                        <span className="text-sm">{saving ? '...' : 'Sauvegarder'}</span>
+                                    </button>
+                                    <button
+                                        className="flex items-center space-x-1 text-red-600 hover:text-red-800 transition-colors"
+                                        onClick={() => cancelEditing(composantName)}
+                                    >
+                                        <X className="w-4 h-4" />
+                                        <span className="text-sm">Annuler</span>
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    className="flex items-center space-x-1 text-blue-600 hover:text-blue-800 transition-colors"
+                                    onClick={() => startEditingDescription(composantName, composantData.description)}
+                                >
+                                    <Edit className="w-4 h-4" />
+                                    <span className="text-sm">Éditer</span>
+                                </button>
+                            )}
+                        </div>
+
+                        {isEditingDescription ? (
+                            <textarea
+                                value={currentEditedDescription}
+                                onChange={(e) => setEditedValue(composantName, 'description', e.target.value)}
+                                className={`w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                    isDarkMode 
+                                        ? 'bg-gray-800 text-white border-gray-600' 
+                                        : 'bg-white text-gray-800 border-gray-300'
+                                }`}
+                                rows="3"
+                            />
+                        ) : (
+                            <p className={`leading-relaxed ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
+                                }`}>
+                                {composantData.description}
+                            </p>
+                        )}
+                    </div>
+                </div>
+
+                <div className="p-6">
+                    {renderComponentView(composantData.view, composantName, composantData)}
+
+                    <div className="mb-6">
+                        <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                            <CodeSquare className="w-6 h-6" />
+                            CODE
+                        </h2>
+                        {renderCodePreview(composantData.codeSnippet, composantName)}
+                    </div>
                 </div>
             </div>
         );
@@ -258,9 +719,8 @@ const Principale = () => {
                         ))}
                     </div>
                 </aside>
-                <main className={`flex-1 p-8 ml-80 ${
-                    isDarkMode ? 'bg-[#0d0d0d]' : 'bg-[#C8DDE7]'
-                }`}>
+                <main className={`flex-1 p-8 ml-80 ${isDarkMode ? 'bg-[#0d0d0d]' : 'bg-[#C8DDE7]'
+                    }`}>
                     <div className="animate-pulse">
                         <div className="h-8 bg-gray-200 rounded mb-4 w-1/3"></div>
                         <div className="h-4 bg-gray-200 rounded mb-2"></div>
@@ -273,9 +733,8 @@ const Principale = () => {
 
     if (error) {
         return (
-            <div className={`flex items-center justify-center min-h-screen ${
-                isDarkMode ? 'bg-[#0d0d0d] text-white' : 'bg-[#C8DDE7] text-gray-800'
-            }`}>
+            <div className={`flex items-center justify-center min-h-screen ${isDarkMode ? 'bg-[#0d0d0d] text-white' : 'bg-[#C8DDE7] text-gray-800'
+                }`}>
                 <div className="text-center max-w-md">
                     <div className="text-red-500 text-6xl mb-4">⚠️</div>
                     <h2 className="text-xl font-bold mb-2">Erreur de chargement</h2>
@@ -295,10 +754,9 @@ const Principale = () => {
 
     return (
         <div className="flex min-h-screen">
-            {/* Sidebar fixe */}
             <Sidebar
                 activeSubcategory={activeSubcategory}
-                setActiveSubcategory={setActiveSubcategory}
+                setActiveSubcategory={handleSubcategoryChange}
                 activePrincipale={activePrincipale}
                 setActivePrincipale={setActivePrincipale}
                 searchTerm={searchTerm}
@@ -310,155 +768,99 @@ const Principale = () => {
                 menuData={Menu}
             />
 
-            {/* Contenu principal avec défilement */}
-            <main className={`flex-1 overflow-y-auto ml-64 mt-16 transition-colors duration-300 ${
-                isDarkMode ? 'bg-[#0d0d0d] text-white' : 'bg-[#C8DDE7] text-gray-800'
-            }`}>
+            <main
+                ref={mainContentRef}
+                className={`flex-1 overflow-y-auto ml-64 mt-16 transition-colors duration-300 ${isDarkMode ? 'bg-[#0d0d0d] text-white' : 'bg-[#C8DDE7] text-gray-800'
+                    }`}
+                key={`main-${resetScroll}`}
+            >
                 <div className="p-8">
                     {activeSubcategory && !activePrincipale ? (
-                        // Vue des composants d'une sous-catégorie
                         <div className="max-w-6xl mx-auto">
                             <div className="mb-8">
-                                <div className="flex items-center space-x-4 mb-4">
-                                    <div className={`h-6 border-l ${
-                                        isDarkMode ? 'border-gray-600' : 'border-gray-300'
-                                    }`}></div>
-                                     <h1 className="text-2xl font-bold mb-4 text-primary-600 ">
-                                         {activeSubcategory}
-                                    </h1>
+                                <div className="flex items-center justify-between mb-6">
+                                    <div className="flex items-center space-x-4">
+                                        <div className={`h-6 border-l ${isDarkMode ? 'border-gray-600' : 'border-gray-300'
+                                            }`}></div>
+                                        <h1 className="text-3xl font-bold text-primary-600">
+                                            {activeSubcategory}
+                                        </h1>
+                                    </div>
+
+                                    <div className="flex items-center space-x-4">
+                                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
+                                                ? 'bg-green-900 text-green-200'
+                                                : 'bg-green-100 text-green-800'
+                                            }`}>
+                                            {composantsInSubcategory.length} composant(s)
+                                        </span>
+                                    </div>
                                 </div>
-                                
-                                <p className={isDarkMode ? 'text-gray-300 mb-6' : 'text-gray-600 mb-6'}>
-                                    {composantsInSubcategory.length} composant(s) disponible(s) dans cette sous-catégorie
-                                </p>
                             </div>
 
                             {composantsInSubcategory.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {composantsInSubcategory.map((composantObj, index) => {
-                                        const composantName = Object.keys(composantObj)[0];
-                                        const composantData = composantObj[composantName][0];
-                                        const hasReact = composantData.codeSnippet?.find(obj => obj.REACT && !obj.REACT.includes('non disponible'));
-                                        const hasHTML = composantData.codeSnippet?.find(obj => obj.HTML && !obj.HTML.includes('non disponible'));
-                                        
-                                        return (
-                                            <div 
-                                                key={index}
-                                                className={`border-2 rounded-xl p-6 hover:shadow-lg transition-all duration-300 cursor-pointer group ${
-                                                    isDarkMode 
-                                                        ? 'bg-[#1a1a1a] border-gray-600 hover:border-blue-400' 
-                                                        : 'bg-white border-gray-200 hover:border-blue-300'
-                                                }`}
-                                                onClick={() => setActivePrincipale(composantName)}
-                                            >
-                                                <div className="flex items-start justify-between mb-4">
-                                                    <h3 className={`font-semibold text-lg group-hover:text-blue-600 ${
-                                                        isDarkMode ? 'text-white' : 'text-gray-900'
-                                                    }`}>
-                                                        {composantName}
-                                                    </h3>
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            toggleFavorite(composantName);
-                                                        }}
-                                                        className={`transition-colors ${
-                                                            isDarkMode 
-                                                                ? 'text-gray-400 hover:text-yellow-400' 
-                                                                : 'text-gray-400 hover:text-yellow-500'
-                                                        }`}
-                                                    >
-                                                        {isFavorite(composantName) ? '★' : '☆'}
-                                                    </button>
-                                                </div>
-                                                
-                                                <p className={`text-sm mb-4 line-clamp-2 ${
-                                                    isDarkMode ? 'text-gray-300' : 'text-gray-600'
-                                                }`}>
-                                                    {composantData.description}
-                                                </p>
-                                                
-                                                <div className="flex items-center justify-between mb-2">
-                                                    <span className={`text-xs px-2 py-1 rounded ${
-                                                        isDarkMode 
-                                                            ? 'bg-blue-900 text-blue-200' 
-                                                            : 'bg-blue-100 text-blue-800'
-                                                    }`}>
-                                                        {composantData.category}
-                                                    </span>
-                                                </div>
-
-                                                {/* Indicateurs de code disponible */}
-                                               
-                                            </div>
-                                        );
-                                    })}
+                                <div>
+                                    {composantsInSubcategory.map((composantObj, index) =>
+                                        renderComponentDetail(composantObj, index)
+                                    )}
                                 </div>
                             ) : (
                                 <div className="text-center py-12">
                                     <div className="text-6xl mb-4">📁</div>
-                                    <h2 className={`text-xl font-bold mb-2 ${
-                                        isDarkMode ? 'text-white' : 'text-gray-900'
-                                    }`}>Sous-catégorie vide</h2>
-                                    <p className={`mb-4 ${
-                                        isDarkMode ? 'text-gray-300' : 'text-gray-600'
-                                    }`}>Aucun composant n'a été ajouté à cette sous-catégorie.</p>
+                                    <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'
+                                        }`}>Sous-catégorie vide</h2>
+                                    <p className={`mb-4 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'
+                                        }`}>Aucun composant n'a été ajouté à cette sous-catégorie.</p>
                                     <button
-                                        onClick={() => setActiveSubcategory('')}
+                                        onClick={handleBackToCategories}
                                         className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors"
                                     >
-                                        Retour aux catégories 
+                                        Retour aux catégories
                                     </button>
                                 </div>
                             )}
                         </div>
                     ) : !activePrincipale ? (
-                        // Vue d'accueil (sans sous-catégorie sélectionnée)
                         <div className="max-w-6xl mx-auto">
                             <div className="mb-8">
-                                <h1 className="text-4xl font-bold mb-4 text-primary-600 ">
-                                     Component Library
+                                <h1 className="text-4xl font-bold mb-4 text-primary-600">
+                                    Component Library
                                 </h1>
-                                <p className={`text-xl mb-6 ${
-                                    isDarkMode ? 'text-gray-300' : 'text-gray-600'
-                                }`}>
+                                <p className={`text-xl mb-6 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'
+                                    }`}>
                                     Explore all your reusable components with their source code.
                                 </p>
-                                
-                                {/* Statistiques rapides */}
+
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
                                     {[
                                         { value: Composants.length, label: 'Component', color: 'blue' },
-                                        { 
-                                            value: new Set(Composants.flatMap(comp => Object.values(comp)[0][0].category)).size, 
-                                            label: 'Categories ', 
-                                            color: 'green' 
+                                        {
+                                            value: new Set(Composants.flatMap(comp => Object.values(comp)[0][0].category)).size,
+                                            label: 'Categories ',
+                                            color: 'green'
                                         },
                                         { value: favorites.length, label: 'Favorites', color: 'purple' },
-                                        { 
+                                        {
                                             value: Composants.filter(comp => {
                                                 const data = Object.values(comp)[0][0];
                                                 return data.codeSnippet?.find(obj => obj.REACT && !obj.REACT.includes('non disponible'));
-                                            }).length, 
-                                            label: 'Component React', 
-                                            color: 'blue' 
+                                            }).length,
+                                            label: 'Component React',
+                                            color: 'blue'
                                         }
                                     ].map((stat, index) => (
-                                        <div key={index} className={`p-4 rounded-lg shadow border ${
-                                            isDarkMode 
-                                                ? 'bg-[#1a1a1a] border-gray-600' 
+                                        <div key={index} className={`p-4 rounded-lg shadow border ${isDarkMode
+                                                ? 'bg-[#1a1a1a] border-gray-600'
                                                 : 'bg-white border-gray-200'
-                                        }`}>
-                                            <div className={`text-2xl font-bold ${
-                                                isDarkMode 
-                                                    ? `text-${stat.color}-400` 
-                                                    : `text-${stat.color}-600`
                                             }`}>
+                                            <div className={`text-2xl font-bold ${isDarkMode
+                                                    ? `text-${stat.color}-400`
+                                                    : `text-${stat.color}-600`
+                                                }`}>
                                                 {stat.value}
                                             </div>
-                                            <div className={`text-sm ${
-                                                isDarkMode ? 'text-gray-300' : 'text-gray-600'
-                                            }`}>
+                                            <div className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-600'
+                                                }`}>
                                                 {stat.label}
                                             </div>
                                         </div>
@@ -466,29 +868,36 @@ const Principale = () => {
                                 </div>
                             </div>
 
-                            <h2 className="text-2xl font-bold mb-6 text-primary-600">All Components</h2>
-                            
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-2xl font-bold text-primary-600">All Components</h2>
+                                <button
+                                    onClick={() => navigate('/formulaire')}
+                                    className="group flex items-center space-x-3 bg-[#145474] hover:bg-[#0f405c] text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-[#145474] focus:ring-opacity-50"
+                                >
+                                    <FaPlus className="w-5 h-5" />
+                                    <span>Add new component</span>
+                                </button>
+                            </div>
+
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {Composants.map((composantObj, index) => {
                                     const composantName = Object.keys(composantObj)[0];
                                     const composantData = composantObj[composantName][0];
                                     const hasReact = composantData.codeSnippet?.find(obj => obj.REACT && !obj.REACT.includes('non disponible'));
                                     const hasHTML = composantData.codeSnippet?.find(obj => obj.HTML && !obj.HTML.includes('non disponible'));
-                                    
+
                                     return (
-                                        <div 
+                                        <div
                                             key={index}
-                                            className={`border-2 rounded-xl p-6 hover:shadow-lg transition-all duration-300 cursor-pointer group ${
-                                                isDarkMode 
-                                                    ? 'bg-[#1a1a1a] border-gray-600 hover:border-blue-400' 
+                                            className={`border-2 rounded-xl p-6 hover:shadow-lg transition-all duration-300 cursor-pointer group ${isDarkMode
+                                                    ? 'bg-[#1a1a1a] border-gray-600 hover:border-blue-400'
                                                     : 'bg-white border-gray-200 hover:border-blue-300'
-                                            }`}
+                                                }`}
                                             onClick={() => setActivePrincipale(composantName)}
                                         >
                                             <div className="flex items-start justify-between mb-4">
-                                                <h3 className={`font-semibold text-lg group-hover:text-blue-600 ${
-                                                    isDarkMode ? 'text-white' : 'text-gray-900'
-                                                }`}>
+                                                <h3 className={`font-semibold text-lg group-hover:text-blue-600 ${isDarkMode ? 'text-white' : 'text-gray-900'
+                                                    }`}>
                                                     {composantName}
                                                 </h3>
                                                 <button
@@ -496,50 +905,42 @@ const Principale = () => {
                                                         e.stopPropagation();
                                                         toggleFavorite(composantName);
                                                     }}
-                                                    className={`transition-colors ${
-                                                        isDarkMode 
-                                                            ? 'text-gray-400 hover:text-yellow-400' 
+                                                    className={`transition-colors ${isDarkMode
+                                                            ? 'text-gray-400 hover:text-yellow-400'
                                                             : 'text-gray-400 hover:text-yellow-500'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     {isFavorite(composantName) ? '★' : '☆'}
                                                 </button>
                                             </div>
-                                            
-                                            <p className={`text-sm mb-2 line-clamp-2 ${
-                                                isDarkMode ? 'text-gray-300' : 'text-gray-600'
-                                            }`}>
+
+                                            <p className={`text-sm mb-2 line-clamp-2 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'
+                                                }`}>
                                                 {composantData.description}
                                             </p>
-                                            
+
                                             <div className="flex items-center justify-between mb-2">
-                                                <span className={`text-xs px-2 py-1 rounded ${
-                                                    isDarkMode 
-                                                        ? 'bg-blue-900 text-blue-200' 
+                                                <span className={`text-xs px-2 py-1 rounded ${isDarkMode
+                                                        ? 'bg-blue-900 text-blue-200'
                                                         : 'bg-blue-100 text-blue-800'
-                                                }`}>
+                                                    }`}>
                                                     {composantData.category}
                                                 </span>
-                                                <span className={`text-xs px-2 py-1 rounded ${
-                                                    isDarkMode 
-                                                        ? 'bg-red-900 text-red-200' 
+                                                <span className={`text-xs px-2 py-1 rounded ${isDarkMode
+                                                        ? 'bg-red-900 text-red-200'
                                                         : 'bg-red-100 text-red-800'
-                                                }`}>
+                                                    }`}>
                                                     {composantData.subcategory}
                                                 </span>
                                             </div>
-                                            
-                                            
                                         </div>
                                     );
                                 })}
                             </div>
                         </div>
                     ) : (
-                        // Vue détaillée du composant
                         activeComponentData && (
                             <div className="max-w-6xl mx-auto">
-                                {/* En-tête du composant */}
                                 <div className="mb-8">
                                     <div className="flex items-center justify-between mb-4">
                                         <div className="flex items-center space-x-4">
@@ -552,27 +953,69 @@ const Principale = () => {
                                                         setActiveSubcategory('');
                                                     }
                                                 }}
-                                                className={`flex items-center space-x-2 transition-colors ${
-                                                    isDarkMode 
-                                                        ? 'text-gray-300 hover:text-white' 
+                                                className={`flex items-center space-x-2 transition-colors ${isDarkMode
+                                                        ? 'text-gray-300 hover:text-white'
                                                         : 'text-gray-600 hover:text-gray-900'
-                                                }`}
+                                                    }`}
                                             >
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                                 </svg>
                                                 <span>Retour</span>
                                             </button>
-                                            <h1 className="text-3xl font-bold">
-                                                {activeComponentData.name}
-                                            </h1>
+                                            
+                                            {/* Section nom avec édition pour la vue détaillée */}
+                                            <div className="flex items-center space-x-2">
+                                                {getEditingState(activeComponentData.name, 'name') ? (
+                                                    <div className="flex items-center space-x-2">
+                                                        <input
+                                                            type="text"
+                                                            value={getEditedValue(activeComponentData.name, 'name')}
+                                                            onChange={(e) => setEditedValue(activeComponentData.name, 'name', e.target.value)}
+                                                            className={`text-3xl font-bold px-3 py-1 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                                                isDarkMode 
+                                                                    ? 'bg-gray-800 text-white border-gray-600' 
+                                                                    : 'bg-white text-gray-800 border-gray-300'
+                                                            }`}
+                                                            autoFocus
+                                                        />
+                                                        <div className="flex space-x-1">
+                                                            <button
+                                                                className="flex items-center space-x-1 text-green-600 hover:text-green-800 transition-colors"
+                                                                onClick={() => saveNameChanges(activeComponentData.name, getEditedValue(activeComponentData.name, 'name'))}
+                                                                disabled={saving}
+                                                            >
+                                                                <Save className="w-4 h-4" />
+                                                            </button>
+                                                            <button
+                                                                className="flex items-center space-x-1 text-red-600 hover:text-red-800 transition-colors"
+                                                                onClick={() => cancelEditing(activeComponentData.name)}
+                                                            >
+                                                                <X className="w-4 h-4" />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex items-center space-x-2">
+                                                        <h1 className="text-3xl font-bold">
+                                                            {activeComponentData.name}
+                                                        </h1>
+                                                        <button
+                                                            className="flex items-center space-x-1 text-blue-600 hover:text-blue-800 transition-colors"
+                                                            onClick={() => startEditingName(activeComponentData.name, activeComponentData.name)}
+                                                        >
+                                                            <Edit className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            
                                             <button
                                                 onClick={() => toggleFavorite(activeComponentData.name)}
-                                                className={`p-2 rounded-full transition-colors ${
-                                                    isDarkMode 
-                                                        ? 'hover:bg-yellow-900' 
+                                                className={`p-2 rounded-full transition-colors ${isDarkMode
+                                                        ? 'hover:bg-yellow-900'
                                                         : 'hover:bg-yellow-50'
-                                                }`}
+                                                    }`}
                                             >
                                                 {isFavorite(activeComponentData.name) ? (
                                                     <span className="text-yellow-500 text-xl">★</span>
@@ -581,63 +1024,102 @@ const Principale = () => {
                                                 )}
                                             </button>
                                         </div>
-                                        
+
                                         <div className="flex items-center space-x-3">
-                                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                                                isDarkMode 
-                                                    ? 'bg-blue-900 text-blue-200' 
+                                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
+                                                    ? 'bg-blue-900 text-blue-200'
                                                     : 'bg-blue-100 text-blue-800'
-                                            }`}>
+                                                }`}>
                                                 {activeComponentData.category}
                                             </span>
-                                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                                                isDarkMode 
-                                                    ? 'bg-red-900 text-red-200' 
+                                            <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
+                                                    ? 'bg-red-900 text-red-200'
                                                     : 'bg-red-100 text-red-800'
-                                            }`}>
+                                                }`}>
                                                 {activeComponentData.subcategory}
                                             </span>
                                         </div>
                                     </div>
 
-                                    {/* DESCRIPTION dans encadré */}
-                                    <div className={`border rounded-lg p-4 mb-6 ${
-                                        isDarkMode 
-                                            ? 'bg-blue-900 border-blue-700' 
+                                    {/* Section description avec édition pour la vue détaillée */}
+                                    <div className={`border rounded-lg p-4 mb-6 relative ${isDarkMode
+                                            ? 'bg-blue-900 border-blue-700'
                                             : 'bg-blue-50 border-blue-200'
-                                    }`}>
-                                        <p className={`text-lg leading-relaxed ${
-                                            isDarkMode ? 'text-blue-200' : 'text-blue-800'
                                         }`}>
-                                            {activeComponentData.description}
-                                        </p>
+                                        <div className="flex justify-between items-start mb-2">
+                                            <label className={`text-sm font-medium ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
+                                                }`}>
+                                                Description du composant:
+                                            </label>
+                                            
+                                            {getEditingState(activeComponentData.name, 'description') ? (
+                                                <div className="flex space-x-2">
+                                                    <button
+                                                        className="flex items-center space-x-1 text-green-600 hover:text-green-800 transition-colors"
+                                                        onClick={() => saveChanges(activeComponentData.name, null, activeComponentData.description)}
+                                                        disabled={saving}
+                                                    >
+                                                        <Save className="w-4 h-4" />
+                                                        <span className="text-sm">{saving ? '...' : 'Sauvegarder'}</span>
+                                                    </button>
+                                                    <button
+                                                        className="flex items-center space-x-1 text-red-600 hover:text-red-800 transition-colors"
+                                                        onClick={() => cancelEditing(activeComponentData.name)}
+                                                    >
+                                                        <X className="w-4 h-4" />
+                                                        <span className="text-sm">Annuler</span>
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <button
+                                                    className="flex items-center space-x-1 text-blue-600 hover:text-blue-800 transition-colors"
+                                                    onClick={() => startEditingDescription(activeComponentData.name, activeComponentData.description)}
+                                                >
+                                                    <Edit className="w-4 h-4" />
+                                                    <span className="text-sm">Éditer</span>
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        {getEditingState(activeComponentData.name, 'description') ? (
+                                            <textarea
+                                                value={getEditedValue(activeComponentData.name, 'description')}
+                                                onChange={(e) => setEditedValue(activeComponentData.name, 'description', e.target.value)}
+                                                className={`w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                                    isDarkMode 
+                                                        ? 'bg-gray-800 text-white border-gray-600' 
+                                                        : 'bg-white text-gray-800 border-gray-300'
+                                                }`}
+                                                rows="3"
+                                            />
+                                        ) : (
+                                            <p className={`text-lg leading-relaxed ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
+                                                }`}>
+                                                {activeComponentData.description}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
-                                {/* Aperçu interactif */}
                                 {renderComponentView(activeComponentData.view, activeComponentData.name, activeComponentData)}
 
-                                {/* Code Snippet */}
                                 <div className="mb-8">
                                     <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-                                        <CodeSquare   className="w-6 h-6" />
-                                       CODE
+                                        <CodeSquare className="w-6 h-6" />
+                                        CODE
                                     </h2>
-                                    {renderCodePreview(activeComponentData.codeSnippet)}
+                                    {renderCodePreview(activeComponentData.codeSnippet, activeComponentData.name)}
                                 </div>
 
-                                {/* Navigation */}
-                                <div className={`flex justify-between items-center pt-6 border-t ${
-                                    isDarkMode ? 'border-gray-600' : 'border-gray-200'
-                                }`}>
-                                    <button 
-                                        className={`flex items-center space-x-2 transition-colors ${
-                                            isDarkMode 
-                                                ? 'text-gray-300 hover:text-white' 
+                                <div className={`flex justify-between items-center pt-6 border-t ${isDarkMode ? 'border-gray-600' : 'border-gray-200'
+                                    }`}>
+                                    <button
+                                        className={`flex items-center space-x-2 transition-colors ${isDarkMode
+                                                ? 'text-gray-300 hover:text-white'
                                                 : 'text-gray-600 hover:text-gray-900'
-                                        }`}
+                                            }`}
                                         onClick={() => {
-                                            const componentNames = activeSubcategory 
+                                            const componentNames = activeSubcategory
                                                 ? composantsInSubcategory.map(comp => Object.keys(comp)[0])
                                                 : getComponentNames();
                                             const currentIndex = componentNames.indexOf(activePrincipale);
@@ -647,15 +1129,15 @@ const Principale = () => {
                                         }}
                                     >
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                         </svg>
                                         <span>Précédent</span>
                                     </button>
 
-                                    <button 
+                                    <button
                                         className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-lg transition-colors flex items-center space-x-2 shadow-lg"
                                         onClick={() => {
-                                            const componentNames = activeSubcategory 
+                                            const componentNames = activeSubcategory
                                                 ? composantsInSubcategory.map(comp => Object.keys(comp)[0])
                                                 : getComponentNames();
                                             const currentIndex = componentNames.indexOf(activePrincipale);
@@ -666,7 +1148,7 @@ const Principale = () => {
                                     >
                                         <span>Suivant</span>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                                         </svg>
                                     </button>
                                 </div>

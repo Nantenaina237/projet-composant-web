@@ -114,11 +114,9 @@ const Sidebar = ({
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>
                                 </svg>
-                                <span>Retour aux catégories</span>
+                                <span>Back to categories</span>
                             </button>
-                            <h3 className="text-sm font-semibold text-white mb-1"> {/* Réduit de mb-2 à mb-1 */}
-                                📁 {activeSubcategory}
-                            </h3>
+                           
                         </div>
                     )}
 
