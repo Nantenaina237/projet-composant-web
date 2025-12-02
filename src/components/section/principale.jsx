@@ -17,7 +17,7 @@ const Principale = () => {
     const [activeSubcategory, setActiveSubcategory] = useState('');
     const [composantsInSubcategory, setComposantsInSubcategory] = useState([]);
     const [resetScroll, setResetScroll] = useState(0);
-    
+
     // États pour l'édition par composant
     const [editingStates, setEditingStates] = useState({});
     const [editedValues, setEditedValues] = useState({});
@@ -177,18 +177,18 @@ const Principale = () => {
         setSaving(true);
         try {
             console.log('💾 Début sauvegarde pour:', componentName);
-            
+
             // Récupérer tous les composants pour trouver l'ID
             const composantResponse = await api.get('/composants');
             const composant = composantResponse.find(comp => comp.Nom === componentName);
-            
+
             if (!composant) {
                 throw new Error(`Composant "${componentName}" non trouvé`);
             }
 
-            console.log('🔍 Composant trouvé:', { 
-                id: composant.IdComposant, 
-                name: composant.Nom 
+            console.log('🔍 Composant trouvé:', {
+                id: composant.IdComposant,
+                name: composant.Nom
             });
 
             const updates = [];
@@ -199,8 +199,8 @@ const Principale = () => {
                 try {
                     // Récupérer tous les codes pour trouver le code existant
                     const codesResponse = await api.get('/codes');
-                    const existingCode = codesResponse.find(code => 
-                        code.IdComposant === composant.IdComposant && 
+                    const existingCode = codesResponse.find(code =>
+                        code.IdComposant === composant.IdComposant &&
                         code.language && code.language.toUpperCase() === activeTab
                     );
 
@@ -211,9 +211,9 @@ const Principale = () => {
                             Code: getEditedValue(componentName, 'code'),
                             IdComposant: composant.IdComposant
                         });
-                        console.log('✅ Code mis à jour:', { 
-                            id: existingCode.IdCode, 
-                            language: activeTab 
+                        console.log('✅ Code mis à jour:', {
+                            id: existingCode.IdCode,
+                            language: activeTab
                         });
                     } else {
                         // Créer un nouveau code si aucun n'existe
@@ -284,11 +284,11 @@ const Principale = () => {
         setSaving(true);
         try {
             console.log('💾 Sauvegarde du nom:', { ancien: componentName, nouveau: newName });
-            
+
             // Récupérer tous les composants pour trouver l'ID
             const composantResponse = await api.get('/composants');
             const composant = composantResponse.find(comp => comp.Nom === componentName);
-            
+
             if (!composant) {
                 throw new Error(`Composant "${componentName}" non trouvé`);
             }
@@ -394,8 +394,8 @@ const Principale = () => {
                             <button
                                 key={lang}
                                 className={`px-4 py-3 text-sm font-medium transition-colors ${activeTab === lang
-                                        ? 'bg-gray-900 text-white border-b-2 border-blue-500'
-                                        : 'text-gray-300 hover:text-white hover:bg-gray-700'
+                                    ? 'bg-gray-900 text-white border-b-2 border-blue-500'
+                                    : 'text-gray-300 hover:text-white hover:bg-gray-700'
                                     }`}
                                 onClick={() => {
                                     setActiveTab(lang);
@@ -414,7 +414,7 @@ const Principale = () => {
                         <span className="text-xs text-gray-400">
                             {activeTab} • {lines.length} lignes
                         </span>
-                        
+
                         {/* Boutons d'édition/sauvegarde du code */}
                         {isEditingCode ? (
                             <div className="flex items-center space-x-2">
@@ -424,14 +424,14 @@ const Principale = () => {
                                     disabled={saving}
                                 >
                                     <Save className="w-4 h-4" />
-                                    <span>{saving ? 'Sauvegarde...' : 'Sauvegarder'}</span>
+                                    <span>{saving ? 'Sauvegarde...' : 'Save'}</span>
                                 </button>
                                 <button
                                     className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-sm"
                                     onClick={() => cancelEditing(componentName)}
                                 >
                                     <X className="w-4 h-4" />
-                                    <span>Annuler</span>
+                                    <span>Cancel</span>
                                 </button>
                             </div>
                         ) : (
@@ -444,14 +444,14 @@ const Principale = () => {
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                         <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
                                     </svg>
-                                    <span>{copyStatus || 'Copier'}</span>
+                                    <span>{copyStatus || 'Copy'}</span>
                                 </button>
                                 <button
                                     className="flex items-center space-x-2 text-blue-300 hover:text-blue-100 transition-colors bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded text-sm"
                                     onClick={() => startEditingCode(componentName, codeSnippet)}
                                 >
                                     <Edit className="w-4 h-4" />
-                                    <span>Éditer</span>
+                                    <span>Edit</span>
                                 </button>
                             </div>
                         )}
@@ -557,11 +557,10 @@ const Principale = () => {
                                             type="text"
                                             value={currentEditedName}
                                             onChange={(e) => setEditedValue(composantName, 'name', e.target.value)}
-                                            className={`text-xl font-bold px-3 py-1 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                                                isDarkMode 
-                                                    ? 'bg-gray-800 text-white border-gray-600' 
-                                                    : 'bg-white text-gray-800 border-gray-300'
-                                            }`}
+                                            className={`text-xl font-bold px-3 py-1 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode
+                                                ? 'bg-gray-800 text-white border-gray-600'
+                                                : 'bg-white text-gray-800 border-gray-300'
+                                                }`}
                                             style={!isDarkMode ? { color: '#145474' } : {}}
                                             autoFocus
                                         />
@@ -603,8 +602,8 @@ const Principale = () => {
                             <button
                                 onClick={() => toggleFavorite(composantName)}
                                 className={`p-2 rounded-full transition-colors ${isDarkMode
-                                        ? 'hover:bg-yellow-900'
-                                        : 'hover:bg-yellow-50'
+                                    ? 'hover:bg-yellow-900'
+                                    : 'hover:bg-yellow-50'
                                     }`}
                             >
                                 {isFavorite(composantName) ? (
@@ -617,14 +616,14 @@ const Principale = () => {
 
                         <div className="flex items-center space-x-2">
                             <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
-                                    ? 'bg-blue-900 text-blue-200'
-                                    : 'bg-blue-100 text-blue-800'
+                                ? 'bg-blue-900 text-blue-200'
+                                : 'bg-blue-100 text-blue-800'
                                 }`}>
                                 {composantData.category}
                             </span>
                             <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
-                                    ? 'bg-red-900 text-red-200'
-                                    : 'bg-red-100 text-red-800'
+                                ? 'bg-red-900 text-red-200'
+                                : 'bg-red-100 text-red-800'
                                 }`}>
                                 {composantData.subcategory}
                             </span>
@@ -633,15 +632,15 @@ const Principale = () => {
 
                     {/* Section description avec édition */}
                     <div className={`border rounded-lg p-4 mt-4 relative ${isDarkMode
-                            ? 'bg-blue-900 border-blue-700'
-                            : 'bg-blue-50 border-blue-200'
+                        ? 'bg-blue-900 border-blue-700'
+                        : 'bg-blue-50 border-blue-200'
                         }`}>
                         <div className="flex justify-between items-start mb-2">
                             <label className={`text-sm font-medium ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
                                 }`}>
-                                Description du composant:
+                                Component description:
                             </label>
-                            
+
                             {isEditingDescription ? (
                                 <div className="flex space-x-2">
                                     <button
@@ -650,14 +649,14 @@ const Principale = () => {
                                         disabled={saving}
                                     >
                                         <Save className="w-4 h-4" />
-                                        <span className="text-sm">{saving ? '...' : 'Sauvegarder'}</span>
+                                        <span className="text-sm">{saving ? '...' : 'Save'}</span>
                                     </button>
                                     <button
                                         className="flex items-center space-x-1 text-red-600 hover:text-red-800 transition-colors"
                                         onClick={() => cancelEditing(composantName)}
                                     >
                                         <X className="w-4 h-4" />
-                                        <span className="text-sm">Annuler</span>
+                                        <span className="text-sm">Cancel</span>
                                     </button>
                                 </div>
                             ) : (
@@ -666,7 +665,7 @@ const Principale = () => {
                                     onClick={() => startEditingDescription(composantName, composantData.description)}
                                 >
                                     <Edit className="w-4 h-4" />
-                                    <span className="text-sm">Éditer</span>
+                                    <span className="text-sm">Edit</span>
                                 </button>
                             )}
                         </div>
@@ -675,18 +674,17 @@ const Principale = () => {
                             <textarea
                                 value={currentEditedDescription}
                                 onChange={(e) => setEditedValue(composantName, 'description', e.target.value)}
-                                className={`w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                                    isDarkMode 
-                                        ? 'bg-gray-800 text-white border-gray-600' 
-                                        : 'bg-white text-gray-800 border-gray-300'
-                                }`}
+                                className={`w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode
+                                    ? 'bg-gray-800 text-white border-gray-600'
+                                    : 'bg-white text-gray-800 border-gray-300'
+                                    }`}
                                 rows="3"
                             />
                         ) : (
-                            <p className={`leading-relaxed ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
+                            <div className={`whitespace-pre-wrap leading-relaxed ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
                                 }`}>
                                 {composantData.description}
-                            </p>
+                            </div>
                         )}
                     </div>
                 </div>
@@ -737,13 +735,13 @@ const Principale = () => {
                 }`}>
                 <div className="text-center max-w-md">
                     <div className="text-red-500 text-6xl mb-4">⚠️</div>
-                    <h2 className="text-xl font-bold mb-2">Erreur de chargement</h2>
+                    <h2 className="text-xl font-bold mb-2">Loading error</h2>
                     <p className="mb-4">{error}</p>
                     <button
                         onClick={refetch}
                         className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors"
                     >
-                        Réessayer
+                        Try again
                     </button>
                 </div>
             </div>
@@ -789,8 +787,8 @@ const Principale = () => {
 
                                     <div className="flex items-center space-x-4">
                                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
-                                                ? 'bg-green-900 text-green-200'
-                                                : 'bg-green-100 text-green-800'
+                                            ? 'bg-green-900 text-green-200'
+                                            : 'bg-green-100 text-green-800'
                                             }`}>
                                             {composantsInSubcategory.length} composant(s)
                                         </span>
@@ -815,7 +813,7 @@ const Principale = () => {
                                         onClick={handleBackToCategories}
                                         className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors"
                                     >
-                                        Retour aux catégories
+                                        Back to categories
                                     </button>
                                 </div>
                             )}
@@ -850,12 +848,12 @@ const Principale = () => {
                                         }
                                     ].map((stat, index) => (
                                         <div key={index} className={`p-4 rounded-lg shadow border ${isDarkMode
-                                                ? 'bg-[#1a1a1a] border-gray-600'
-                                                : 'bg-white border-gray-200'
+                                            ? 'bg-[#1a1a1a] border-gray-600'
+                                            : 'bg-white border-gray-200'
                                             }`}>
                                             <div className={`text-2xl font-bold ${isDarkMode
-                                                    ? `text-${stat.color}-400`
-                                                    : `text-${stat.color}-600`
+                                                ? `text-${stat.color}-400`
+                                                : `text-${stat.color}-600`
                                                 }`}>
                                                 {stat.value}
                                             </div>
@@ -890,8 +888,8 @@ const Principale = () => {
                                         <div
                                             key={index}
                                             className={`border-2 rounded-xl p-6 hover:shadow-lg transition-all duration-300 cursor-pointer group ${isDarkMode
-                                                    ? 'bg-[#1a1a1a] border-gray-600 hover:border-blue-400'
-                                                    : 'bg-white border-gray-200 hover:border-blue-300'
+                                                ? 'bg-[#1a1a1a] border-gray-600 hover:border-blue-400'
+                                                : 'bg-white border-gray-200 hover:border-blue-300'
                                                 }`}
                                             onClick={() => setActivePrincipale(composantName)}
                                         >
@@ -906,8 +904,8 @@ const Principale = () => {
                                                         toggleFavorite(composantName);
                                                     }}
                                                     className={`transition-colors ${isDarkMode
-                                                            ? 'text-gray-400 hover:text-yellow-400'
-                                                            : 'text-gray-400 hover:text-yellow-500'
+                                                        ? 'text-gray-400 hover:text-yellow-400'
+                                                        : 'text-gray-400 hover:text-yellow-500'
                                                         }`}
                                                 >
                                                     {isFavorite(composantName) ? '★' : '☆'}
@@ -921,14 +919,14 @@ const Principale = () => {
 
                                             <div className="flex items-center justify-between mb-2">
                                                 <span className={`text-xs px-2 py-1 rounded ${isDarkMode
-                                                        ? 'bg-blue-900 text-blue-200'
-                                                        : 'bg-blue-100 text-blue-800'
+                                                    ? 'bg-blue-900 text-blue-200'
+                                                    : 'bg-blue-100 text-blue-800'
                                                     }`}>
                                                     {composantData.category}
                                                 </span>
                                                 <span className={`text-xs px-2 py-1 rounded ${isDarkMode
-                                                        ? 'bg-red-900 text-red-200'
-                                                        : 'bg-red-100 text-red-800'
+                                                    ? 'bg-red-900 text-red-200'
+                                                    : 'bg-red-100 text-red-800'
                                                     }`}>
                                                     {composantData.subcategory}
                                                 </span>
@@ -954,16 +952,16 @@ const Principale = () => {
                                                     }
                                                 }}
                                                 className={`flex items-center space-x-2 transition-colors ${isDarkMode
-                                                        ? 'text-gray-300 hover:text-white'
-                                                        : 'text-gray-600 hover:text-gray-900'
+                                                    ? 'text-gray-300 hover:text-white'
+                                                    : 'text-gray-600 hover:text-gray-900'
                                                     }`}
                                             >
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                                 </svg>
-                                                <span>Retour</span>
+                                                <span>Return</span>
                                             </button>
-                                            
+
                                             {/* Section nom avec édition pour la vue détaillée */}
                                             <div className="flex items-center space-x-2">
                                                 {getEditingState(activeComponentData.name, 'name') ? (
@@ -972,11 +970,10 @@ const Principale = () => {
                                                             type="text"
                                                             value={getEditedValue(activeComponentData.name, 'name')}
                                                             onChange={(e) => setEditedValue(activeComponentData.name, 'name', e.target.value)}
-                                                            className={`text-3xl font-bold px-3 py-1 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                                                                isDarkMode 
-                                                                    ? 'bg-gray-800 text-white border-gray-600' 
-                                                                    : 'bg-white text-gray-800 border-gray-300'
-                                                            }`}
+                                                            className={`text-3xl font-bold px-3 py-1 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode
+                                                                ? 'bg-gray-800 text-white border-gray-600'
+                                                                : 'bg-white text-gray-800 border-gray-300'
+                                                                }`}
                                                             autoFocus
                                                         />
                                                         <div className="flex space-x-1">
@@ -1009,12 +1006,12 @@ const Principale = () => {
                                                     </div>
                                                 )}
                                             </div>
-                                            
+
                                             <button
                                                 onClick={() => toggleFavorite(activeComponentData.name)}
                                                 className={`p-2 rounded-full transition-colors ${isDarkMode
-                                                        ? 'hover:bg-yellow-900'
-                                                        : 'hover:bg-yellow-50'
+                                                    ? 'hover:bg-yellow-900'
+                                                    : 'hover:bg-yellow-50'
                                                     }`}
                                             >
                                                 {isFavorite(activeComponentData.name) ? (
@@ -1027,14 +1024,14 @@ const Principale = () => {
 
                                         <div className="flex items-center space-x-3">
                                             <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
-                                                    ? 'bg-blue-900 text-blue-200'
-                                                    : 'bg-blue-100 text-blue-800'
+                                                ? 'bg-blue-900 text-blue-200'
+                                                : 'bg-blue-100 text-blue-800'
                                                 }`}>
                                                 {activeComponentData.category}
                                             </span>
                                             <span className={`px-3 py-1 rounded-full text-sm font-medium ${isDarkMode
-                                                    ? 'bg-red-900 text-red-200'
-                                                    : 'bg-red-100 text-red-800'
+                                                ? 'bg-red-900 text-red-200'
+                                                : 'bg-red-100 text-red-800'
                                                 }`}>
                                                 {activeComponentData.subcategory}
                                             </span>
@@ -1043,15 +1040,15 @@ const Principale = () => {
 
                                     {/* Section description avec édition pour la vue détaillée */}
                                     <div className={`border rounded-lg p-4 mb-6 relative ${isDarkMode
-                                            ? 'bg-blue-900 border-blue-700'
-                                            : 'bg-blue-50 border-blue-200'
+                                        ? 'bg-blue-900 border-blue-700'
+                                        : 'bg-blue-50 border-blue-200'
                                         }`}>
                                         <div className="flex justify-between items-start mb-2">
                                             <label className={`text-sm font-medium ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
                                                 }`}>
-                                                Description du composant:
+                                               Component description: 
                                             </label>
-                                            
+
                                             {getEditingState(activeComponentData.name, 'description') ? (
                                                 <div className="flex space-x-2">
                                                     <button
@@ -1067,7 +1064,7 @@ const Principale = () => {
                                                         onClick={() => cancelEditing(activeComponentData.name)}
                                                     >
                                                         <X className="w-4 h-4" />
-                                                        <span className="text-sm">Annuler</span>
+                                                        <span className="text-sm">Cancel</span>
                                                     </button>
                                                 </div>
                                             ) : (
@@ -1076,7 +1073,7 @@ const Principale = () => {
                                                     onClick={() => startEditingDescription(activeComponentData.name, activeComponentData.description)}
                                                 >
                                                     <Edit className="w-4 h-4" />
-                                                    <span className="text-sm">Éditer</span>
+                                                    <span className="text-sm">Edit</span>
                                                 </button>
                                             )}
                                         </div>
@@ -1085,18 +1082,17 @@ const Principale = () => {
                                             <textarea
                                                 value={getEditedValue(activeComponentData.name, 'description')}
                                                 onChange={(e) => setEditedValue(activeComponentData.name, 'description', e.target.value)}
-                                                className={`w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                                                    isDarkMode 
-                                                        ? 'bg-gray-800 text-white border-gray-600' 
-                                                        : 'bg-white text-gray-800 border-gray-300'
-                                                }`}
+                                                className={`w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode
+                                                    ? 'bg-gray-800 text-white border-gray-600'
+                                                    : 'bg-white text-gray-800 border-gray-300'
+                                                    }`}
                                                 rows="3"
                                             />
                                         ) : (
-                                            <p className={`text-lg leading-relaxed ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
+                                            <div className={`text-lg whitespace-pre-wrap leading-relaxed ${isDarkMode ? 'text-blue-200' : 'text-blue-800'
                                                 }`}>
                                                 {activeComponentData.description}
-                                            </p>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
@@ -1115,8 +1111,8 @@ const Principale = () => {
                                     }`}>
                                     <button
                                         className={`flex items-center space-x-2 transition-colors ${isDarkMode
-                                                ? 'text-gray-300 hover:text-white'
-                                                : 'text-gray-600 hover:text-gray-900'
+                                            ? 'text-gray-300 hover:text-white'
+                                            : 'text-gray-600 hover:text-gray-900'
                                             }`}
                                         onClick={() => {
                                             const componentNames = activeSubcategory
@@ -1131,7 +1127,7 @@ const Principale = () => {
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                         </svg>
-                                        <span>Précédent</span>
+                                        <span>Previous</span>
                                     </button>
 
                                     <button
@@ -1146,7 +1142,7 @@ const Principale = () => {
                                             setActivePrincipale(nextComponent);
                                         }}
                                     >
-                                        <span>Suivant</span>
+                                        <span>Next</span>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                                         </svg>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTransformedData } from '../../hooks/useTransformedData';
 import { useTheme } from '../context/ThemeContext';
 import {Search} from "lucide-react";
+
 const Sidebar = ({ 
     activeSubcategory, 
     setActiveSubcategory, 
@@ -19,19 +20,38 @@ const Sidebar = ({
     const [filteredMenu, setFilteredMenu] = useState([]);
     const { isDarkMode } = useTheme();
 
-    // Filtrer le menu selon la recherche
+    // Filtrer le menu selon la recherche avec tri alphabétique
     useEffect(() => {
         if (!searchTerm.trim()) {
-            setFilteredMenu(Menu);
+            // Trier les catégories principales par ordre alphabétique
+            const sortedMenu = [...Menu].sort((a, b) => 
+                a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })
+            );
+            
+            // Pour chaque catégorie, trier les sous-catégories
+            sortedMenu.forEach(category => {
+                if (category.children && category.children.length > 0) {
+                    category.children.sort((a, b) => 
+                        a.localeCompare(b, 'fr', { sensitivity: 'base' })
+                    );
+                }
+            });
+            
+            setFilteredMenu(sortedMenu);
             return;
         }
 
+        // Avec recherche
         const filtered = Menu.map(section => ({
             ...section,
-            children: section.children.filter(child =>
-                child.toLowerCase().includes(searchTerm.toLowerCase())
-            )
-        })).filter(section => section.children.length > 0);
+            children: section.children
+                .filter(child =>
+                    child.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+                .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }))
+        }))
+        .filter(section => section.children.length > 0)
+        .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
 
         setFilteredMenu(filtered);
     }, [Menu, searchTerm]);
@@ -53,6 +73,12 @@ const Sidebar = ({
             const composantName = Object.keys(composantObj)[0];
             const composantData = composantObj[composantName][0];
             return composantData.subcategory === subcategoryName;
+        })
+        // Trier les composants par ordre alphabétique
+        .sort((a, b) => {
+            const nameA = Object.keys(a)[0];
+            const nameB = Object.keys(b)[0];
+            return nameA.localeCompare(nameB, 'fr', { sensitivity: 'base' });
         });
         
         setComposantsInSubcategory(filteredComposants);
@@ -77,14 +103,14 @@ const Sidebar = ({
                 : 'bg-[#145474] text-white border-[#1a6a9a]'
         }`}>
             <div className="p-6">
-                <div className="mb-4"> {/* Réduit de mb-6 à mb-4 */}
+                <div className="mb-4">
                     
                     <h1 className="text-xl font-bold text-white mb-2"> Bibliothèque </h1>
                     
 
                     
                     {/* Barre de recherche */}
-                    <div className="relative mb-3"> {/* Réduit de mb-4 à mb-3 */}
+                    <div className="relative mb-3">
                         <Search className="absolute left-3 top-2.5 w-5 h-5 text-gray-400 dark:text-gray-300" strokeWidth={2} />
                         <input
                             type="text"
@@ -92,7 +118,7 @@ const Sidebar = ({
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-[#262626] text-gray-800 dark:text-white transition-all duration-300" 
-    />
+                        />
                         {searchTerm && (
                             <button
                                 onClick={() => setSearchTerm('')}
@@ -106,7 +132,7 @@ const Sidebar = ({
 
                     {/* Navigation */}
                     {activeSubcategory && (
-                        <div className="mb-3"> {/* Réduit de mb-4 à mb-3 */}
+                        <div className="mb-3">
                             <button
                                 onClick={handleBackToCategories}
                                 className="flex items-center space-x-2.5 text-blue-300 hover:text-white mb-2" 
@@ -122,11 +148,11 @@ const Sidebar = ({
 
                     {/* Favoris */}
                     {favorites.length > 0 && !activeSubcategory && (
-                        <div className="mb-3"> {/* Réduit de mb-4 à mb-3 */}
-                            <h3 className="text-sm font-semibold text-blue-200 mb-1"> {/* Réduit de mb-2 à mb-1 */}
+                        <div className="mb-3">
+                            <h3 className="text-sm font-semibold text-blue-200 mb-1">
                                 ⭐ Favoris
                             </h3>
-                            <div className="space-y-0.5"> {/* Réduit de space-y-1 à space-y-0.5 */}
+                            <div className="space-y-0.5">
                                 {favorites.map(fav => (
                                     <button
                                         key={fav}
@@ -148,13 +174,11 @@ const Sidebar = ({
                     )}
                 </div>
 
-                <nav className="space-y-1"> {/* Réduit de space-y-2 à space-y-1 */}
+                <nav className="space-y-1">
                     {!activeSubcategory ? (
-                        // Affichage des CATÉGORIES avec SOUS-CATÉGORIES
+                        // Affichage des CATÉGORIES avec SOUS-CATÉGORIES (triées)
                         filteredMenu.map((category, index) => (
                             <div key={index} className="pb-1">
-
-                            {/* Réduit de pb-2 à pb-1 */}
                                 <div 
                                     className={`flex items-center justify-between cursor-pointer p-2.5 rounded-lg transition-colors ${
                                         isDarkMode 
@@ -181,7 +205,8 @@ const Sidebar = ({
                                 </div>
                                 
                                 {expandedItems[index] && category.children.length > 0 && (
-                                    <div className="ml-2 mt-1 space-y-0.5"> {/* Réduit de mt-2 à mt-1 et space-y-1 à space-y-0.5 */}
+                                    <div className="ml-2 mt-1 space-y-0.5">
+                                        {/* Les sous-catégories sont déjà triées dans le useEffect */}
                                         {category.children.map((subcategory, childIndex) => (
                                             <button
                                                 key={childIndex}
@@ -197,7 +222,7 @@ const Sidebar = ({
                                                     isDarkMode 
                                                         ? 'bg-blue-300 text-blue-800' 
                                                         : 'bg-blue-200 text-blue-800'
-                                                }`}> {/* Réduit de py-1 à py-0.5 */}
+                                                }`}>
                                                     {Composants.filter(comp => {
                                                         const compName = Object.keys(comp)[0];
                                                         const compData = comp[compName][0];
@@ -211,8 +236,8 @@ const Sidebar = ({
                             </div>
                         ))
                     ) : (
-                        // Affichage des COMPOSANTS dans la sous-catégorie sélectionnée
-                        <div className="space-y-0.5"> {/* Réduit de space-y-1 à space-y-0.5 */}
+                        // Affichage des COMPOSANTS dans la sous-catégorie sélectionnée (triés)
+                        <div className="space-y-0.5">
                             {composantsInSubcategory.map((composantObj, index) => {
                                 const composantName = Object.keys(composantObj)[0];
                                 return (
@@ -234,7 +259,7 @@ const Sidebar = ({
                             })}
                             
                             {composantsInSubcategory.length === 0 && (
-                                <div className="text-center text-blue-200 py-3"> {/* Réduit de py-4 à py-3 */}
+                                <div className="text-center text-blue-200 py-3">
                                     <p>Aucun composant dans cette sous-catégorie</p>
                                 </div>
                             )}
@@ -245,8 +270,8 @@ const Sidebar = ({
                 {/* Statistiques */}
                 <div className={`mt-4 pt-3 ${
                     isDarkMode ? 'border-t border-gray-600' : 'border-t border-blue-400'
-                }`}> {/* Réduit de mt-6 à mt-4 et pt-4 à pt-3 */}
-                    <div className="text-xs text-blue-200 space-y-0.5"> {/* Réduit de space-y-1 à space-y-0.5 */}
+                }`}>
+                    <div className="text-xs text-blue-200 space-y-0.5">
                         {!activeSubcategory ? (
                             <>
                             </>
