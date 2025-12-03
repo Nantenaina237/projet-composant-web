@@ -139,7 +139,7 @@ const Principale = () => {
 
             if (codeToCopy) {
                 await navigator.clipboard.writeText(codeToCopy);
-                setCopyStatus('✅ Copié !');
+                setCopyStatus('✅ Copy... !');
                 setTimeout(() => setCopyStatus(''), 2000);
             } else {
                 setCopyStatus('❌ Aucun code');
