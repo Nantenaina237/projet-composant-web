@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTransformedData } from '../../hooks/useTransformedData';
 import { useTheme } from '../context/ThemeContext';
-import {Search} from "lucide-react";
+import logo from '../../assets/logo fond noir.png';
 
 const Sidebar = ({ 
     activeSubcategory, 
@@ -105,31 +105,12 @@ const Sidebar = ({
             <div className="p-6">
                 <div className="mb-4">
                     
-                    <h1 className="text-xl font-bold text-white mb-2"> Bibliothèque </h1>
+                     <img src={logo} alt="logo" className="h-10" />
                     
 
                     
                     {/* Barre de recherche */}
-                    <div className="relative mb-3">
-                        <Search className="absolute left-3 top-2.5 w-5 h-5 text-gray-400 dark:text-gray-300" strokeWidth={2} />
-                        <input
-                            type="text"
-                            placeholder="Rechercher un composant..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-[#262626] text-gray-800 dark:text-white transition-all duration-300" 
-                        />
-                        {searchTerm && (
-                            <button
-                                onClick={() => setSearchTerm('')}
-                                className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
-                            >
-                                ✕
-                            </button>
-                        )}
-                        
-                    </div>
-
+                   
                     {/* Navigation */}
                     {activeSubcategory && (
                         <div className="mb-3">
@@ -174,7 +155,7 @@ const Sidebar = ({
                     )}
                 </div>
 
-                <nav className="space-y-1">
+                <nav className="space-y-1 ">
                     {!activeSubcategory ? (
                         // Affichage des CATÉGORIES avec SOUS-CATÉGORIES (triées)
                         filteredMenu.map((category, index) => (
