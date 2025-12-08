@@ -181,103 +181,45 @@ export const dataTransformerService = {
   },
 
   generateView(composant) {
-    // -------------------------------
-    // 1) Récupérer les différents codes
-    // -------------------------------
-    const reactCode = composant.codes?.find(code =>
-        code.language?.toUpperCase() === "REACT"
-    )?.Code;
+  const html = composant.codes?.find(c => c.language?.toUpperCase() === "HTML")?.Code || "";
+  const css = composant.codes?.find(c => c.language?.toUpperCase() === "CSS")?.Code || "";
+  const js = composant.codes?.find(c => c.language?.toUpperCase() === "JS")?.Code || "";
 
-    const htmlCode = composant.codes?.find(code =>
-        code.language?.toUpperCase() === "HTML"
-    )?.Code;
+  const isFullHtml = html.includes("<html") || html.includes("<!DOCTYPE");
 
-    const cssCode = composant.codes?.find(code =>
-        code.language?.toUpperCase() === "CSS"
-    )?.Code;
+  //Cas 1 : L'utilisateur a fourni un HTML complet
+  if (isFullHtml) {
+    return (
+      <HtmlWithScripts htmlContent={html} />
+    );
+  }
 
-    const jsCode = composant.codes?.find(code =>
-        code.language?.toUpperCase() === "JS"
-    )?.Code;
+  //  Cas 2 : Le HTML est PARTIEL → On reconstruit un document complet
+  const finalHtml = `
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+          <style>
+            ${css}
+          </style>
+      </head>
 
-    // -------------------------------
-    // 2) Logging (comme tu avais déjà)
-    // -------------------------------
-    console.log(`👀 Génération view pour ${composant.Nom}:`, {
-        hasReact: !!reactCode,
-        hasHTML: !!htmlCode,
-        hasCSS: !!cssCode,
-        hasJS: !!jsCode,
-        reactCodeLength: reactCode?.length || 0,
-        htmlCodeLength: htmlCode?.length || 0,
-        cssCodeLength: cssCode?.length || 0,
-        jsCodeLength: jsCode?.length || 0,
-        isFullHTML: htmlCode?.includes("<!DOCTYPE") || htmlCode?.includes("<html"),
-    });
+      <body>
+          ${html}
 
+          <script>
+            ${js}
+          </script>
+      </body>
+      </html>
+  `;
 
-    // -------------------------------
-    // 3) PRIORITÉ: HTML COMPLET (Chart.js, scripts, doctype, etc.)
-    // -------------------------------
-    if (htmlCode && (
-        htmlCode.includes("<!DOCTYPE") ||
-        htmlCode.includes("<html") ||
-        htmlCode.includes("chart.js") ||
-        jsCode || cssCode // maintenant HTML+CSS+JS ensemble
-    )) {
-        console.log(`🌐 Détection HTML complet pour ${composant.Nom}`);
-
-        const FullHtmlComponent = () => (
-            <div className="full-html-preview w-full">
-                <HtmlWithScripts
-                    htmlContent={htmlCode || ""}
-                    cssContent={cssCode || ""}
-                    jsContent={jsCode || ""}
-                />
-            </div>
-        );
-
-        return <FullHtmlComponent />;
-    }
-
-
-    // -------------------------------
-    // 4) PRIORITÉ au React (si pas HTML complet)
-    // -------------------------------
-    if (reactCode) {
-        try {
-            const ReactPreview = () => (
-                <ReactLivePreview
-                    reactCode={reactCode}
-                    componentName={composant.Nom}
-                />
-            );
-            return <ReactPreview />;
-        } catch (error) {
-            console.error(`❌ Erreur preview React pour ${composant.Nom}:`, error);
-            // Continue fallback
-        }
-    }
-
-
-    // -------------------------------
-    // 5) Fallback simple HTML (sans scripts)
-    // -------------------------------
-    if (htmlCode) {
-        const HtmlRenderer = () => (
-            <div className="html-preview w-full p-4 border rounded-lg bg-white">
-                <div dangerouslySetInnerHTML={{ __html: htmlCode }} />
-            </div>
-        );
-        return <HtmlRenderer />;
-    }
-
-
-    // -------------------------------
-    // 6) Fallback final si aucun code
-    // -------------------------------
-    return this.getFallbackView(composant);
+  return (
+    <HtmlWithScripts htmlContent={finalHtml} />
+  );
 },
 
 
