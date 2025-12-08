@@ -181,78 +181,111 @@ export const dataTransformerService = {
   },
 
   generateView(composant) {
-    // Récupérer les codes
-    const reactCode = composant.codes?.find(code => 
-      code.language && code.language.toUpperCase() === 'REACT'
+    // -------------------------------
+    // 1) Récupérer les différents codes
+    // -------------------------------
+    const reactCode = composant.codes?.find(code =>
+        code.language?.toUpperCase() === "REACT"
     )?.Code;
 
-    const htmlCode = composant.codes?.find(code => 
-      code.language && code.language.toUpperCase() === 'HTML'
+    const htmlCode = composant.codes?.find(code =>
+        code.language?.toUpperCase() === "HTML"
     )?.Code;
 
+    const cssCode = composant.codes?.find(code =>
+        code.language?.toUpperCase() === "CSS"
+    )?.Code;
+
+    const jsCode = composant.codes?.find(code =>
+        code.language?.toUpperCase() === "JS"
+    )?.Code;
+
+
+    // -------------------------------
+    // 2) Logging (comme tu avais déjà)
+    // -------------------------------
     console.log(`👀 Génération view pour ${composant.Nom}:`, {
-      hasReact: !!reactCode,
-      hasHTML: !!htmlCode,
-      reactCodeLength: reactCode?.length || 0,
-      htmlCodeLength: htmlCode?.length || 0,
-      isFullHTML: htmlCode?.includes('<!DOCTYPE') || htmlCode?.includes('<html')
+        hasReact: !!reactCode,
+        hasHTML: !!htmlCode,
+        hasCSS: !!cssCode,
+        hasJS: !!jsCode,
+        reactCodeLength: reactCode?.length || 0,
+        htmlCodeLength: htmlCode?.length || 0,
+        cssCodeLength: cssCode?.length || 0,
+        jsCodeLength: jsCode?.length || 0,
+        isFullHTML: htmlCode?.includes("<!DOCTYPE") || htmlCode?.includes("<html"),
     });
 
-    // PRIORITÉ: Si c'est un code HTML complet (avec Chart.js)
-    if (htmlCode && (htmlCode.includes('<!DOCTYPE') || htmlCode.includes('<html') || htmlCode.includes('chart.js'))) {
-      console.log(`🌐 Détection HTML complet pour ${composant.Nom}`);
-      
-      const FullHtmlComponent = () => {
-        return (
-          <div className="full-html-preview">
-            <HtmlWithScripts htmlContent={htmlCode} />
-          </div>
+
+    // -------------------------------
+    // 3) PRIORITÉ: HTML COMPLET (Chart.js, scripts, doctype, etc.)
+    // -------------------------------
+    if (htmlCode && (
+        htmlCode.includes("<!DOCTYPE") ||
+        htmlCode.includes("<html") ||
+        htmlCode.includes("chart.js") ||
+        jsCode || cssCode // maintenant HTML+CSS+JS ensemble
+    )) {
+        console.log(`🌐 Détection HTML complet pour ${composant.Nom}`);
+
+        const FullHtmlComponent = () => (
+            <div className="full-html-preview w-full">
+                <HtmlWithScripts
+                    htmlContent={htmlCode || ""}
+                    cssContent={cssCode || ""}
+                    jsContent={jsCode || ""}
+                />
+            </div>
         );
-      };
-      
-      return <FullHtmlComponent />;
+
+        return <FullHtmlComponent />;
     }
 
-    // PRIORITÉ au code React
+
+    // -------------------------------
+    // 4) PRIORITÉ au React (si pas HTML complet)
+    // -------------------------------
     if (reactCode) {
-      try {
-        // Utiliser ReactLivePreview avec @babel/standalone
-        const ReactPreview = () => (
-          <ReactLivePreview 
-            reactCode={reactCode} 
-            componentName={composant.Nom}
-          />
-        );
-        return <ReactPreview />;
-      } catch (error) {
-        console.error(`❌ Erreur preview React pour ${composant.Nom}:`, error);
-        // Fallback sur HTML si React échoue
-      }
+        try {
+            const ReactPreview = () => (
+                <ReactLivePreview
+                    reactCode={reactCode}
+                    componentName={composant.Nom}
+                />
+            );
+            return <ReactPreview />;
+        } catch (error) {
+            console.error(`❌ Erreur preview React pour ${composant.Nom}:`, error);
+            // Continue fallback
+        }
     }
 
-    // Fallback sur HTML
+
+    // -------------------------------
+    // 5) Fallback simple HTML (sans scripts)
+    // -------------------------------
     if (htmlCode) {
-      const HtmlRenderer = () => {
-        return (
-          <div className="html-preview w-full p-4 border rounded-lg bg-white">
-            <div 
-              dangerouslySetInnerHTML={{ __html: htmlCode }}
-            />
-          </div>
+        const HtmlRenderer = () => (
+            <div className="html-preview w-full p-4 border rounded-lg bg-white">
+                <div dangerouslySetInnerHTML={{ __html: htmlCode }} />
+            </div>
         );
-      };
-      return <HtmlRenderer />;
+        return <HtmlRenderer />;
     }
-    
-    // Fallback si aucun code trouvé
+
+
+    // -------------------------------
+    // 6) Fallback final si aucun code
+    // -------------------------------
     return this.getFallbackView(composant);
-  },
+},
+
 
   generateCodeSnippet(codes) {
     console.log('💻 Génération snippets pour', codes.length, 'codes');
     
     const snippets = [];
-    const languages = ['HTML', 'REACT', 'VUE', 'ANGULAR'];
+    const languages = ['HTML','CSS','JS', 'REACT', 'VUE', 'ANGULAR'];
     
     languages.forEach(language => {
       const code = codes.find(c => 
@@ -353,7 +386,7 @@ export const dataTransformerService = {
 
   generateAutreCodeSnippet(codes) {
     const snippets = [];
-    const languages = ['HTML', 'REACT', 'VUE', 'ANGULAR'];
+    const languages = ['HTML','CSS','JS', 'REACT', 'VUE', 'ANGULAR'];
     
     languages.forEach(language => {
       const code = codes.find(c => 

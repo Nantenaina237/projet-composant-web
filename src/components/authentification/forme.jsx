@@ -414,9 +414,12 @@ export default function Formulaire() {
                     >
                       <option value="">Technology type</option>
                       <option value="HTML">Code HTML</option>
+                      <option value = "CSS"> Code CSS </option>
+                      <option value = "JS">Code JS </option>
                       <option value="REACT">Code REACT</option>
                       <option value="VUE">Code VUE</option>
                       <option value="ANGULAR">Code ANGULAR</option>
+                      
                     </select>
                   </div>
 
@@ -458,6 +461,8 @@ export default function Formulaire() {
                     >
                       <option value="">Select a language</option>
                       <option value="HTML">HTML</option>
+                      <option value ="CSS">CSS </option>
+                      <option value ="JS">JS </option>
                       <option value="REACT">REACT</option>
                       <option value="VUE">VUE</option>
                       <option value="ANGULAR">ANGULAR</option>

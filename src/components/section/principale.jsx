@@ -133,7 +133,7 @@ const Principale = () => {
         }
     }, [activePrincipale]);
 
-    // 🔥 AJOUT : Écouter les événements de recherche depuis la navbar
+    //  AJOUT : Écouter les événements de recherche depuis la navbar
     useEffect(() => {
         const handleNavbarSearch = (event) => {
             const { type, value } = event.detail;
@@ -415,7 +415,7 @@ const Principale = () => {
             <div className="bg-gray-900 rounded-lg overflow-hidden mb-6 border border-gray-700">
                 <div className="flex flex-wrap items-center justify-between border-b border-gray-700 bg-gray-800">
                     <div className="flex">
-                        {['HTML', 'REACT', 'VUE', 'ANGULAR'].map(lang => (
+                        {['HTML','CSS','JS', 'REACT', 'VUE', 'ANGULAR'].map(lang => (
                             <button
                                 key={lang}
                                 className={`px-4 py-3 text-sm font-medium transition-colors ${activeTab === lang
