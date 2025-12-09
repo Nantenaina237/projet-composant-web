@@ -14,13 +14,13 @@ const HtmlWithScripts = ({ htmlContent, cssContent, jsContent }) => {
         containerRef.current.innerHTML = '';
 
         const iframe = document.createElement('iframe');
-        iframe.style.width = '100%';
-        iframe.style.height = '400px';
+        iframe.style.width = 'auto';        // largeur dynamique
+        iframe.style.height = 'auto';       // hauteur dynamique
         iframe.style.border = '1px solid #e5e7eb';
         iframe.style.borderRadius = '8px';
         iframe.style.background = 'white';
         iframe.style.minWidth = '600px';
-        iframe.style.overflow = 'hidden';
+        iframe.style.overflow = 'hidden';   // supprime les scrollbars
 
         iframe.sandbox = [
           'allow-scripts',
@@ -39,7 +39,6 @@ const HtmlWithScripts = ({ htmlContent, cssContent, jsContent }) => {
           const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
           const iframeWindow = iframe.contentWindow;
 
-          // 🔥 Injection HTML + CSS + JS combinés
           const fullContent = `
             <html>
               <head>
@@ -48,7 +47,7 @@ const HtmlWithScripts = ({ htmlContent, cssContent, jsContent }) => {
               <body>
                 ${htmlContent || ''}
                 <script>
-                    ${jsContent || ''}
+                  ${jsContent || ''}
                 <\/script>
               </body>
             </html>
@@ -60,7 +59,25 @@ const HtmlWithScripts = ({ htmlContent, cssContent, jsContent }) => {
 
           console.log('✅ HTML + CSS + JS injectés dans l’iframe');
 
-          // 🔥 SweetAlert, Chart.js, etc. — ton code original
+          // ⭐ Ajustement automatique largeur + hauteur en continu
+          try {
+            const resizeObserver = new iframeWindow.ResizeObserver(() => {
+              if (!isMounted) return;
+              const height =
+                iframeDoc.body.scrollHeight || iframeDoc.documentElement.scrollHeight;
+              const width =
+                iframeDoc.body.scrollWidth || iframeDoc.documentElement.scrollWidth;
+
+              iframe.style.height = height + 'px';
+              iframe.style.width = width + 'px';
+            });
+
+            resizeObserver.observe(iframeDoc.body);
+          } catch (e) {
+            console.warn('ResizeObserver non supporté', e);
+          }
+
+          // 🔥 SweetAlert
           const checkSweetAlert = setInterval(() => {
             if (iframeWindow.Swal) {
               clearInterval(checkSweetAlert);
@@ -99,7 +116,6 @@ const HtmlWithScripts = ({ htmlContent, cssContent, jsContent }) => {
             });
           }, 800);
         };
-
       } catch (error) {
         console.error('❌ Erreur injection iframe:', error);
       }

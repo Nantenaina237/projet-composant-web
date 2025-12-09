@@ -224,7 +224,7 @@ export const dataTransformerService = {
 
 
   generateCodeSnippet(codes) {
-    console.log('💻 Génération snippets pour', codes.length, 'codes');
+    console.log(' Génération snippets pour', codes.length, 'codes');
     
     const snippets = [];
     const languages = ['HTML','CSS','JS', 'REACT', 'VUE', 'ANGULAR'];
